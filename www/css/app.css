@@ -102,3 +102,37 @@ body.dark .flash{background:linear-gradient(145deg,#2a2450,#1e2a52);color:#f1eff
  .block{border:1px solid #999;background:#fff!important;color:#000!important}
  a{color:#000;text-decoration:none}
 }
+
+/* v8 sessions management + currency modal */
+nav{width:min(640px,98vw);overflow-x:auto}nav button{white-space:nowrap}
+.curtable{overflow-x:auto}.curtable table{width:100%;border-collapse:collapse}
+.curtable th,.curtable td{padding:8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+.curtable input{margin:0;padding:9px}
+.modalback{position:fixed;inset:0;background:#0008;z-index:20;display:grid;place-items:center;padding:14px}
+.modal{background:var(--card);color:var(--ink);border-radius:22px;padding:20px;width:min(680px,96vw);max-height:88vh;overflow:auto;box-shadow:0 24px 60px #0006}
+
+/* v9 QR attendance cards */
+.qrcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.qrcard{border:2px dashed var(--vio);border-radius:18px;padding:14px;text-align:center;background:#fff;color:#111;break-inside:avoid}
+.qrcard .mut{color:#555}.qrsvg{max-width:100%;height:auto}
+@media print{.qrcards{grid-template-columns:repeat(3,1fr)}.qrcard{border-color:#000}}
+
+/* v10: parent report, kiosk, triage, focus line — purple/blue, spacious, color+text */
+.statgrid .statcard b{font-size:19px}
+.parentreport h2{font-size:28px;margin:4px 0}
+.triagecard{border:2px solid var(--vio);background:linear-gradient(160deg,var(--sand),var(--card))}
+.kioskresult{border-radius:26px;padding:34px 18px;text-align:center;margin:16px 0;color:#fff;box-shadow:0 16px 40px #0003}
+.kioskresult.green{background:linear-gradient(150deg,#15803d,#166534)}
+.kioskresult.red{background:linear-gradient(150deg,#dc2626,#991b1b)}
+.kioskresult.amber{background:linear-gradient(150deg,#d97706,#92400e)}
+.kioskresult.idle{background:linear-gradient(150deg,var(--vio2),var(--blue2))}
+.kioskicon{font-size:84px;line-height:1.1;font-weight:900}
+.kiosktitle{font-size:34px;font-weight:900;line-height:1.35}
+.kioskresult p{font-size:19px;margin:6px 0 0}
+.focusline{position:fixed;right:0;left:0;height:52px;transform:translateY(-50%);pointer-events:none;z-index:15;
+ background:rgba(167,139,250,.16);border-top:2px solid var(--vio);border-bottom:3px solid var(--blue);
+ box-shadow:0 0 0 9999px rgba(29,24,56,.34)}
+.focusline.size2{height:104px}
+body.hc .focusline{background:rgba(251,191,36,.22);box-shadow:0 0 0 9999px rgba(0,0,0,.45)}
+.focusctl{margin:10px 0}
+@media print{.focusline,.focusctl{display:none!important}.kioskresult{box-shadow:none}}

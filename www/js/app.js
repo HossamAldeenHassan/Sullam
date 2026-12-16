@@ -197,7 +197,7 @@ function lessons(){if(!curSub){
   const hits=q?allLessons().filter(({s,l})=>normAr(l.title+' '+s.name).includes(q)):[];
   return head()+`<h2>دروسي</h2>
   <label class="sr" for="search">ابحث عن درس</label>
-  <input id="search" type="search" placeholder="🔎 ابحث عن درس أو مادة…" value="${esc(searchQ)}" oninput="searchQ=this.value;render();const el=document.getElementById('search');el.focus();el.setSelectionRange(el.value.length,el.value.length)">
+  <input id="search" type="search" placeholder="🔎 ابحث عن درس أو مادة…" value="${esc(searchQ)}" oninput="searchQ=this.value;clearTimeout(window.__searchT);window.__searchT=setTimeout(()=>{render();const el=document.getElementById('search');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}},150)">
   ${q?`<section class="card"><h3>نتائج البحث (${hits.length})</h3>${hits.length?hits.map(({s,l})=>`<div class="task"><span><b>${esc(l.title)}</b><br><span class="mut">${esc(s.name)} · ${MASTERY[masteryLevel(l.id)]}</span></span><button class="btn small" onclick="openLesson('${s.id}','${l.id}')">افتح</button></div>`).join(''):'<p class="mut">لا نتائج. جرّب كلمة أخرى.</p>'}</section>`:''}
   <div class="grid">${S.content.subjects.map(s=>{const m=subjectMastery(s);return `
   <button class="card subject" onclick="curSub='${s.id}';render()"><div class="ic" aria-hidden="true">${esc(s.icon||'📚')}</div>
@@ -1062,7 +1062,7 @@ function fillTemplate(tpl,vars){return String(tpl||'').replace(/\{(\w+)\}/g,(m,k
 function waLink(phone,text){const p=String(phone||'').replace(/[^\d]/g,'');
   return p?'https://wa.me/'+p+'?text='+encodeURIComponent(text||''):'#'}
 
-let acTab='dash',acUnlocked=false,acMsg='',curModal=false,ratesMsg='',parentStudent='',msgStudent='',msgKind='welcomeTrial';
+let acTab='dash',acUnlocked=false,acMsg='',curModal=false,ratesMsg='',parentStudent='',msgStudent='',msgKind='welcomeTrial',acStudentsLimit=50;
 function acId(p){return p+Date.now().toString(36)+Math.floor(Math.random()*999)}
 function teacherName(ac,id){const t=ac.teachers.find(x=>x.id===id);return t?t.name:'—'}
 function studentName(ac,id){const s=ac.students.find(x=>x.id===id);return s?s.name:'—'}
@@ -1114,7 +1114,8 @@ function acStudents(ac){return `<section class="card"><h3>إضافة طالب</h
   <p class="mut"><small>خصم الإخوة الحالي ${ac.siblingDiscountPct}% للطالب الثاني فأكثر في العائلة نفسها (يُعدّل من تبويب التنظيم). لو سعة المعلم ممتلئة يدخل الطالب قائمة الانتظار بدل الرفض.</small></p>
   <button class="btn" onclick="addStudent()">➕ إضافة الطالب</button></section>
   <section class="card"><h3>الطلاب (${ac.students.length})</h3>
-  ${ac.students.length?ac.students.map(s=>{const used=studentUsed(ac,s.id),rem=studentRemaining(ac,s);
+  ${ac.students.length?(()=>{const usedMap={};ac.sessions.forEach(x=>{if(sessionConsumed(x))usedMap[x.studentId]=(usedMap[x.studentId]||0)+1});
+    return ac.students.slice(0,acStudentsLimit).map(s=>{const used=usedMap[s.id]||0,rem=Math.max(0,(+s.totalSessions||0)-used);
     const tt=studentTotal(ac,s),total=tt.total;
     return `<div class="task"><span><b>${esc(s.name)}</b> · ${esc(s.subject||'')} · ${esc(teacherName(ac,s.teacherId))}<br>
     <span class="mut">ولي الأمر: ${esc(s.parentName||'—')} ${esc(s.parentPhone||'')} · الحالة: ${{trial:'تجريبي',active:'مستمر',paused:'متوقف لفترة',stopped:'متوقف'}[s.status]||s.status}${s.converted?' · اشترك بعد التجريبي ✓':''}</span><br>
@@ -1122,6 +1123,7 @@ function acStudents(ac){return `<section class="card"><h3>إضافة طالب</h
     ${s.meetLink?'<br><a href="'+esc(s.meetLink)+'" target="_blank" rel="noopener">▶ بدء الحصة (رابط اللقاء)</a>':''}</span>
     <span><button class="btn alt small" onclick="cycleStudentStatus('${s.id}')">تغيير الحالة</button>
     <button class="btn alt small" onclick="if(confirm('حذف الطالب وحصصه؟'))deleteStudent('${s.id}')">حذف</button></span></div>`}).join('')
+    +(ac.students.length>acStudentsLimit?`<p style="text-align:center"><button class="btn alt" onclick="acStudentsLimit+=50;render()">عرض المزيد (${Math.min(acStudentsLimit,ac.students.length)} من ${ac.students.length})</button></p>`:'')})()
    :'<p class="mut">لا طلاب بعد. أضف أول طالب من النموذج أعلاه — الإخوة يُربطون برقم ولي الأمر نفسه أو كود عائلة واحد فيُطبق خصم الإخوة تلقائيًا.</p>'}</section>`}
 function addStudent(){const ac=ensureAcademy(),v=id=>($(id)||{}).value||'';
   const name=v('st_name').trim();if(!name){acMsg='اكتب اسم الطالب أولًا';render();return}

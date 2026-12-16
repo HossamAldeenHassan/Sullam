@@ -543,4 +543,21 @@ const daysAgo = n => key(new Date(Date.now() - n * 864e5));
 }
 
 
+// Perf/design guards: debounced search, paginated students, SWR cache, flat cards
+{
+  const appJs = fs.readFileSync(new URL('../www/js/app.js', import.meta.url), 'utf8');
+  const css = fs.readFileSync(new URL('../www/css/app.css', import.meta.url), 'utf8');
+  const sw = fs.readFileSync(new URL('../www/sw.js', import.meta.url), 'utf8');
+  t('perf: lesson search debounced, students paginated with one sessions scan', () => {
+    assert.ok(appJs.includes('window.__searchT=setTimeout'));
+    assert.ok(appJs.includes('ac.students.slice(0,acStudentsLimit)'));
+    assert.ok(appJs.includes('usedMap[x.studentId]'));
+  });
+  t('design/sw: flat cards, tabular numbers, stale-while-revalidate cache', () => {
+    assert.ok(css.includes('.card{') && css.includes('box-shadow:none'));
+    assert.ok(css.includes('font-variant-numeric:tabular-nums'));
+    assert.ok(sw.includes('sullam-v10.1') && sw.includes('ignoreSearch'));
+  });
+}
+
 console.log(`\n${passed} tests passed`);

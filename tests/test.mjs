@@ -21,7 +21,7 @@ function boot(preset = {}) {
     document: { getElementById: id => els[id] || el(), body: el(), title: '',
                 documentElement: el(), addEventListener() {}, activeElement: null,
                 createElement: () => el() },
-    navigator: {}, alert() {}, confirm: () => true, prompt: () => '',
+    navigator: {}, crypto: globalThis.crypto, TextEncoder, btoa: globalThis.btoa, atob: globalThis.atob, alert() {}, confirm: () => true, prompt: () => '',
     Blob: class {}, URL: { createObjectURL: () => '', revokeObjectURL() {} },
     FileReader: class {},
   };
@@ -251,8 +251,10 @@ const daysAgo = n => key(new Date(Date.now() - n * 864e5));
     assert.equal(api.validateContent(api.TEMPLATE).errors.length, 0);
     assert.ok(api.validateContent({ subjects: [] }).errors.length > 0);
   });
-  t('offline: no external URLs in file', () => {
-    assert.ok(!/https?:\/\//.test(html));
+  t('offline: no external URLs in file (CSP connect-src allowlist excepted)', () => {
+    const noCsp = html.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, '');
+    assert.ok(!/https?:\/\//.test(noCsp));
+    assert.ok(html.includes("object-src 'none'") && html.includes("base-uri 'self'"));
     assert.ok(!/<script[^>]+src=["']https?:|<link[^>]+href=["']https?:/.test(html));assert.ok(html.includes('js/app.js')&&html.includes('css/app.css'));
   });
 }
@@ -557,7 +559,7 @@ const daysAgo = n => key(new Date(Date.now() - n * 864e5));
   t('design/sw: flat cards, tabular numbers, stale-while-revalidate cache', () => {
     assert.ok(css.includes('.card{') && css.includes('box-shadow:none'));
     assert.ok(css.includes('font-variant-numeric:tabular-nums'));
-    assert.ok(sw.includes('sullam-v10.2') && sw.includes('ignoreSearch'));
+    assert.ok(sw.includes('sullam-v10.3') && sw.includes('ignoreSearch'));
   });
 }
 
@@ -676,7 +678,7 @@ const daysAgo = n => key(new Date(Date.now() - n * 864e5));
     assert.ok(!link.includes('20100000000'));
     assert.equal(api.decodeParentReport(link.split('#parent=')[1]).remaining, d.remaining);
   });
-  t('worst: parent snapshot tampering/truncation/legacy-no-checksum rejected', () => {
+  t('worst: parent snapshot tampering/truncation rejected, legacy link still opens', () => {
     const d = api.parentReportData(ac, ac.students[1], { name: 'سُلَّم' }, new Date('2026-12-16T12:00:00'));
     const code = api.encodeParentReport(d);
     assert.equal(api.decodeParentReport(code).student, d.student);
@@ -684,9 +686,50 @@ const daysAgo = n => key(new Date(Date.now() - n * 864e5));
     assert.equal(api.decodeParentReport(api.b64urlEncode(JSON.stringify(forged))), null);
     assert.equal(api.decodeParentReport(code.slice(0, -6)), null);
     const legacy = { ...d }; delete legacy.chk;
-    assert.equal(api.decodeParentReport(api.b64urlEncode(JSON.stringify(legacy))), null);
+    // روابط قبل الـchecksum تفضل شغالة (checksum سلامة فقط، مش توقيع)
+    assert.equal(api.decodeParentReport(api.b64urlEncode(JSON.stringify(legacy))).student, d.student);
   });
 }
 
+
+// Security: PBKDF2 PIN + migration, export strips PIN, deep import validation
+{
+  const { api } = boot();
+  const strong = await api.pinHashStrong('9753');
+  t('security: PBKDF2 PIN hash/verify + legacy djb2 migration flag', () => {
+    assert.match(strong, /^pbkdf2\$120000\$/);
+    assert.equal(api.pinNeedsUpgrade(strong), false);
+    assert.equal(api.pinNeedsUpgrade(api.pinHash('9753')), true);
+  });
+  assert.equal(await api.verifyPin('9753', strong), true);
+  assert.equal(await api.verifyPin('9754', strong), false);
+  assert.equal(await api.verifyPin('9753', api.pinHash('9753')), true); // legacy once, then upgraded on unlock
+  assert.equal(await api.verifyPin('9754', api.pinHash('9753')), false);
+  passed++; console.log('✓ security: verifyPin strong + legacy');
+  t('security: exports never carry PIN secret', () => {
+    const ac = api.ensureAcademy(); ac.pin = strong;
+    assert.equal(api.academyForExport().pin, '');
+    assert.equal(api.stateForExport().academy.pin, '');
+    assert.ok(!JSON.stringify(api.stateForExport()).includes(strong));
+    assert.equal(ac.pin, strong); // original untouched
+  });
+  t('security: deep import validation rejects corrupt, accepts valid', () => {
+    const good = { students: [{ id: 's1', name: 'يوسف', totalSessions: 8, pricePerSession: 100 }],
+      teachers: [{ id: 't1', name: 'سارة', payPerSession: 50 }],
+      sessions: [{ id: 'x1', studentId: 's1', teacherId: 't1', date: '2026-12-20', status: 'scheduled' }] };
+    assert.ok(api.validateAcademyImport(good).ok);
+    const clone = o => JSON.parse(JSON.stringify(o));
+    let b = clone(good); b.students.push({ id: 's1', name: 'مكرر' }); assert.ok(!api.validateAcademyImport(b).ok);
+    b = clone(good); b.sessions[0].status = 'bogus'; assert.ok(!api.validateAcademyImport(b).ok);
+    b = clone(good); b.sessions[0].date = '20/12/2026'; assert.ok(!api.validateAcademyImport(b).ok);
+    b = clone(good); b.students[0].totalSessions = -1; assert.ok(!api.validateAcademyImport(b).ok);
+    b = clone(good); b.students = [null]; assert.ok(!api.validateAcademyImport(b).ok);
+    assert.ok(!api.validateAcademyImport(JSON.parse('{"students":[],"teachers":[],"sessions":[],"__proto__":{"x":1}}')).ok);
+    assert.ok(api.validateProgressImport({ xp: 10, academy: good }).ok);
+    assert.ok(!api.validateProgressImport({ xp: '10' }).ok);
+    assert.ok(!api.validateProgressImport({ xp: 10, academy: { students: [] } }).ok);
+    assert.ok(!api.validateProgressImport({ xp: 10, exams: {} }).ok);
+  });
+}
 
 console.log(`\n${passed} tests passed`);

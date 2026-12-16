@@ -522,8 +522,58 @@ function profile(){const dist=[0,0,0,0,0];allLessons().forEach(({l})=>dist[maste
 function download(name,text,type){const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([text],{type:type||'application/json'}));a.download=name;a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
-function exportProgress(){const copy=Object.assign({},S);delete copy.content;
-  download('sullam-progress.json',JSON.stringify(copy,null,2))}
+/* التصدير لا يحمل سر الرقم السري أبدًا (لا هاش ولا غيره) — الرقم يبقى على هذا الجهاز،
+   وبعد الاستيراد على جهاز جديد يُعيَّن رقم جديد من الإعدادات. */
+function academyForExport(ac){const copy=JSON.parse(JSON.stringify(ac||ensureAcademy()));copy.pin='';return copy}
+function stateForExport(){const copy=JSON.parse(JSON.stringify(S));delete copy.content;
+  if(copy.academy)copy.academy.pin='';return copy}
+const _isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+const _numOk=(v,max)=>v==null||(typeof v==='number'&&isFinite(v)&&v>=0&&v<=(max||1e9));
+const _strOk=(v,max)=>v==null||(typeof v==='string'&&v.length<=(max||500));
+function _dangerousKeys(v,depth){depth=depth||0;if(!v||typeof v!=='object')return false;if(depth>8)return true;
+  return Object.keys(v).some(k=>k==='__proto__'||k==='constructor'||k==='prototype'||_dangerousKeys(v[k],depth+1))}
+function validateAcademyImport(d){
+  if(!_isObj(d))return{ok:false,error:'الملف ليس بيانات حصص صالحة'};
+  if(_dangerousKeys(d))return{ok:false,error:'الملف فيه مفاتيح غير آمنة — رُفض وبياناتك الحالية كما هي'};
+  for(const k of['students','teachers','sessions'])if(!Array.isArray(d[k]))return{ok:false,error:'الملف ناقص: '+k};
+  for(const k of['attendance','holidays','waitlist'])if(d[k]!=null&&!Array.isArray(d[k]))return{ok:false,error:'حقل تالف: '+k};
+  if(d.students.length>5000||d.teachers.length>1000||d.sessions.length>50000
+    ||(d.attendance||[]).length>100000||(d.waitlist||[]).length>5000)
+    return{ok:false,error:'الملف أكبر من الحد المعقول — رُفض'};
+  const dup=(arr,label)=>{const seen=new Set();for(const x of arr){if(!_isObj(x)||!_strOk(x.id,80)||!x.id)
+      return label+' فيه سجل تالف أو بلا معرف';
+    if(seen.has(x.id))return label+' فيه معرف مكرر';seen.add(x.id)}return null};
+  let e=dup(d.students,'الطلاب')||dup(d.teachers,'المعلمون')||dup(d.sessions,'الحصص');
+  if(e)return{ok:false,error:e+' — رُفض الاستيراد وبياناتك الحالية كما هي'};
+  for(const st of d.students)if(!_strOk(st.name,160)||!st.name||!_numOk(st.totalSessions,10000)
+    ||!_numOk(st.pricePerSession)||!_strOk(st.parentPhone,40))
+    return{ok:false,error:'فيه طالب تالف في الملف — رُفض الاستيراد'};
+  for(const t of d.teachers)if(!_strOk(t.name,160)||!t.name||!_numOk(t.payPerSession))
+    return{ok:false,error:'فيه معلم تالف في الملف — رُفض الاستيراد'};
+  for(const x of d.sessions){if(!_strOk(x.studentId,80)||!_strOk(x.teacherId,80)
+      ||(x.date!=null&&!/^\d{4}-\d{2}-\d{2}$/.test(x.date))
+      ||(x.status!=null&&!['attended','absent','postponed','scheduled'].includes(x.status))
+      ||!_strOk(x.lesson,500)||!_strOk(x.homework,1000))
+    return{ok:false,error:'فيه حصة تالفة في الملف — رُفض الاستيراد'}}
+  if(d.rates!=null&&!_isObj(d.rates))return{ok:false,error:'أسعار العملات تالفة — رُفض الاستيراد'};
+  if(d.templates!=null&&!_isObj(d.templates))return{ok:false,error:'القوالب تالفة — رُفض الاستيراد'};
+  return{ok:true}}
+function validateProgressImport(d){
+  if(!_isObj(d))return{ok:false,error:'هذا ليس ملف تقدم من سُلَّم'};
+  if(_dangerousKeys(d))return{ok:false,error:'الملف فيه مفاتيح غير آمنة — رُفض وبياناتك الحالية كما هي'};
+  if(!_numOk(d.xp)||d.xp==null)return{ok:false,error:'هذا ليس ملف تقدم من سُلَّم'};
+  for(const k of['level','streak','bestStreak','freezes'])if(!_numOk(d[k],1e6))
+    return{ok:false,error:'فيه رقم تالف في الملف — رُفض الاستيراد'};
+  for(const k of['mastery','progress','activity','qstats','daily','srs','done','compHistory','brand'])
+    if(d[k]!=null&&!_isObj(d[k]))return{ok:false,error:'حقل تالف: '+k+' — رُفض الاستيراد'};
+  for(const k of['exams','certificates','history','games','freezeLog','titles'])
+    if(d[k]!=null&&(!Array.isArray(d[k])||d[k].length>10000))
+      return{ok:false,error:'حقل تالف: '+k+' — رُفض الاستيراد'};
+  if(!_strOk(d.studentName,160)||!_strOk(d.grade,160))
+    return{ok:false,error:'بيانات الطالب تالفة — رُفض الاستيراد'};
+  if(d.academy!=null){const v=validateAcademyImport(d.academy);if(!v.ok)return v}
+  return{ok:true}}
+function exportProgress(){download('sullam-progress.json',JSON.stringify(stateForExport(),null,2))}
 
 
 /* ---------- v4: دفتر أخطاء + امتحان مؤقت + تقرير + شهادة + استعادة ---------- */
@@ -693,9 +743,9 @@ function shareReport(){const weak=weakLessons(),lastExam=S.exams[S.exams.length-
   else prompt('انسخ التقرير:',text)}
 function restoreProgress(input){const f=input.files&&input.files[0];if(!f)return;
   const r=new FileReader();r.onload=()=>{let d;try{d=JSON.parse(String(r.result||''))}catch(e){alert('ملف غير صالح.');return}
-    if(!d||typeof d!=='object'||typeof d.xp!=='number'){alert('هذا ليس ملف تقدم من سُلَّم.');return}
+    const v=validateProgressImport(d);if(!v.ok){alert(v.error);return}
     if(!confirm('استعادة النسخة الاحتياطية؟ سيُستبدل تقدمك الحالي على هذا الجهاز.'))return;
-    const content=S.content;S=Object.assign(defaultState(),d);
+    const content=S.content,devicePin=(S.academy&&S.academy.pin)||'';S=Object.assign(defaultState(),d);ensureAcademy();S.academy.pin=devicePin;
     if(!S.content||!Array.isArray(S.content.subjects))S.content=content;
     S.brand=Object.assign({name:'سُلَّم',tagline:'تعلّم يصعد بك، درجة درجة',teacher:'',theme:''},S.brand||{});
     S.exams=S.exams||[];S.certificates=S.certificates||[];S.history=S.history||[];S.qstats=S.qstats||{};
@@ -1021,7 +1071,33 @@ function ensureAcademy(){if(!S.academy||typeof S.academy!=='object')S.academy=de
   S.academy.sessions.forEach(x=>{if(x&&x.surah){if(!x.homework)x.homework='مراجعة: '+x.surah+((x.ayahFrom||x.ayahTo)?' '+(x.ayahFrom||'')+'–'+(x.ayahTo||''):'');
     delete x.surah;delete x.ayahFrom;delete x.ayahTo}});
   return S.academy}
+/* الرقم السري: PBKDF2-SHA256 بملح عشوائي. djb2 القديم باقٍ فقط للتحقق مرة واحدة
+   من PIN محفوظ قبل الترقية، ثم يُستبدل فورًا عند أول دخول صحيح ولا يُستخدم بعدها. */
 function pinHash(pin){let h=5381;const s='sullam7:'+String(pin);for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return 'h'+h.toString(36)}
+const pinNeedsUpgrade=stored=>!!stored&&!String(stored).startsWith('pbkdf2$');
+const _b64e=b=>btoa(String.fromCharCode(...b)),_b64d=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function _pbkdf2(pin,salt,iterations){const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(String(pin)),'PBKDF2',false,['deriveBits']);
+  return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations},key,256))}
+async function pinHashStrong(pin){const salt=crypto.getRandomValues(new Uint8Array(16)),iterations=120000;
+  return 'pbkdf2$'+iterations+'$'+_b64e(salt)+'$'+_b64e(await _pbkdf2(pin,salt,iterations))}
+async function verifyPin(pin,stored){if(!stored)return false;const parts=String(stored).split('$');
+  if(parts[0]!=='pbkdf2'||parts.length!==4)return pinHash(pin)===stored;
+  try{const iterations=Math.min(600000,Math.max(10000,parseInt(parts[1],10)||0));
+    const expected=_b64d(parts[3]),got=await _pbkdf2(pin,_b64d(parts[2]),iterations);
+    if(got.length!==expected.length)return false;let diff=0;
+    for(let i=0;i<got.length;i++)diff|=got[i]^expected[i];return diff===0}catch(e){return false}}
+let acPinFails=0,acPinLockUntil=0;
+async function unlockAcademy(){if(Date.now()<acPinLockUntil){acMsg='محاولات كثيرة — انتظر قليلًا وحاول مجددًا';render();return}
+  const ac=ensureAcademy(),v=document.getElementById('acpin').value;
+  if(await verifyPin(v,ac.pin)){acPinFails=0;
+    if(pinNeedsUpgrade(ac.pin)){try{ac.pin=await pinHashStrong(v);save()}catch(e){}}
+    acUnlocked=true;acMsg='';render()}
+  else{acPinFails++;if(acPinFails>=5){acPinLockUntil=Date.now()+30000;acPinFails=0}
+    acMsg='رقم سري غير صحيح';render()}}
+async function setAcademyPin(){const p=document.getElementById('newpin').value;
+  if(p.length<4){acMsg='الرقم السري 4 أرقام على الأقل';render();return}
+  try{ensureAcademy().pin=await pinHashStrong(p)}catch(e){acMsg='المتصفح لا يدعم التشفير هنا — جرّب من رابط https';render();return}
+  acUnlocked=true;acMsg='حُفظ الرقم السري';save();render()}
 /* التحويل: rates[X] = كم جنيهًا مصريًا يساوي وحدة واحدة من X */
 function convertCur(amount,from,to,rates){rates=rates||ensureAcademy().rates;
   const rf=from==='EGP'?1:+rates[from],rt=to==='EGP'?1:+rates[to];
@@ -1079,7 +1155,7 @@ function academyView(){const ac=ensureAcademy();
   if(ac.pin&&!acUnlocked)return head()+`<section class="card"><h2>إدارة الحصص والاشتراكات</h2>
    <p class="mut">لوحة المتابعة محمية برقم سري على هذا الجهاز. (شاشة خصوصية محلية، ليست تشفيرًا.)</p>
    <label>الرقم السري<input id="acpin" type="password" inputmode="numeric" autocomplete="off"></label>
-   <button class="btn" onclick="if(pinHash(document.getElementById('acpin').value)===ensureAcademy().pin){acUnlocked=true;acMsg='';render()}else{acMsg='رقم سري غير صحيح';render()}">دخول</button>
+   <button class="btn" onclick="unlockAcademy()">دخول</button>
    ${acMsg?'<p class="errlist">'+esc(acMsg)+'</p>':''}</section>`;
   const tabs=[['dash','📊 لوحة المتابعة'],['students','🎓 الطلاب'],['teachers','👩‍🏫 المعلمون'],['schedule','🗓 الجدول والحضور'],['qr','📷 حضور QR'],['organize','🧭 التنظيم'],['parent','👨‍👩‍👧 ولي الأمر'],['messages','💬 الرسائل'],['currency','💱 العملات'],['settings','⚙ الإعدادات']];
   let body='';
@@ -1644,9 +1720,15 @@ function parentChecksum(body){let h=5381;const t='sullam-parent:'+JSON.stringify
 function encodeParentReport(data){const body=Object.assign({},data);delete body.chk;
   body.chk=parentChecksum(body);return b64urlEncode(JSON.stringify(body))}
 function decodeParentReport(code){const raw=b64urlDecode(code);if(!raw)return null;
-  try{const d=JSON.parse(raw);if(!d||d.v!==10||!d.student||!d.chk)return null;
-    const chk=d.chk,body=Object.assign({},d);delete body.chk;
-    return parentChecksum(body)===chk?d:null}catch(e){return null}}
+  try{const d=JSON.parse(raw);
+    if(!d||d.v!==10||typeof d.student!=='string'||!d.student||d.student.length>160)return null;
+    for(const k of['totalSessions','used','remaining','present','late','absent','price'])
+      if(d[k]!=null&&(typeof d[k]!=='number'||!isFinite(d[k])||d[k]<0))return null;
+    if(d.sessions!=null&&(!Array.isArray(d.sessions)||d.sessions.length>8
+      ||d.sessions.some(x=>!x||typeof x!=='object')))return null;
+    if(d.chk!=null){const chk=d.chk,body=Object.assign({},d);delete body.chk;
+      if(parentChecksum(body)!==chk)return null}
+    return d}catch(e){return null}}
 function parentLinkFor(data,base){return String(base||'').split('#')[0]+'#parent='+encodeParentReport(data)}
 const SES_AR={attended:'حضر ✓',absent:'غاب',postponed:'تأجلت',scheduled:'مجدولة'};
 function parentReportCards(d){const stat=(big,label,cls)=>'<div class="block '+(cls||'concept')+' statcard"><b>'+esc(big)+'</b><br><span class="mut">'+esc(label)+'</span></div>';
@@ -1668,7 +1750,7 @@ function parentLinkView(){const d=parentSnapshot;
   return '<section class="card parentreport"><p class="mut">'+esc(d.brand)+' · تقرير ولي أمر · لقطة بتاريخ '+esc(d.generated)+'</p>'
    +'<h2>‍👩‍👧 '+esc(d.student)+'</h2><p class="mut">'+esc(d.subject||'')+(d.teacher&&d.teacher!=='—'?' · المعلم: '+esc(d.teacher):'')+'</p>'
    +parentReportCards(d)
-   +'<p class="mut"><small>هذا الرابط يعرض لقطة وقت إنشائها بلا حساب وبلا خادم — من يملك الرابط يراها، فلا تشاركه علنًا. لأحدث وضع اطلب رابطًا جديدًا من الإدارة.</small></p>'
+   +'<p class="mut"><small>هذا الرابط يعرض لقطة وقت إنشائها بلا حساب وبلا خادم، وهو غير موقّع (فيه بصمة سلامة تكشف تلف الرابط فقط) — من يملك الرابط يراها، فلا تشاركه علنًا. لأحدث وضع اطلب رابطًا جديدًا من الإدارة.</small></p>'
    +'<div class="row no-print"><button class="btn alt" onclick="window.print()">🖨 طباعة / حفظ PDF</button></div></section>'}
 function parentReportHtml(d){return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
   +'<meta name="viewport" content="width=device-width,initial-scale=1"><title>تقرير '+esc(d.student)+' — '+esc(d.brand)+'</title>'
@@ -1784,16 +1866,18 @@ function focusLineHtml(){if(!S.focusLine)return'';
 function acSettings(ac){return `<section class="card"><h3>إعدادات إدارة الحصص</h3>
   <p class="mut">${ac.pin?'الرقم السري مفعّل على لوحة إدارة الحصص.':'لا رقم سري بعد — أي شخص يفتح التطبيق يرى بيانات الحصص.'}</p>
   <label>${ac.pin?'رقم سري جديد':'تعيين رقم سري للإدارة'}<input id="newpin" type="password" inputmode="numeric" autocomplete="new-password"></label>
-  <div class="row"><button class="btn" onclick="const p=document.getElementById('newpin').value;if(p.length<4){acMsg='الرقم السري 4 أرقام على الأقل';render();return}ensureAcademy().pin=pinHash(p);acUnlocked=true;acMsg='حُفظ الرقم السري';save();render()">حفظ الرقم السري</button>
+  <div class="row"><button class="btn" onclick="setAcademyPin()">حفظ الرقم السري</button>
   ${ac.pin?'<button class="btn alt" onclick="ensureAcademy().pin=\'\';acMsg=\'أُلغي الرقم السري\';save();render()">إلغاء الرقم السري</button><button class="btn alt" onclick="acUnlocked=false;render()">🔒 قفل الآن</button>':''}</div>
   <h3>نسخة احتياطية لبيانات الحصص</h3>
-  <div class="row"><button class="btn alt" onclick="download('sullam-sessions.json',JSON.stringify(ensureAcademy(),null,2))">⬇ تصدير بيانات الحصص</button>
+  <div class="row"><button class="btn alt" onclick="download('sullam-sessions.json',JSON.stringify(academyForExport(),null,2))">⬇ تصدير بيانات الحصص</button>
   <label class="btn alt" style="cursor:pointer">⬆ استيراد<input type="file" accept=".json,application/json" style="display:none" onchange="importAcademy(this)"></label></div>
-  <p class="mut"><small>التصدير يشمل الطلاب والمعلمين والحصص والحضور والإجازات وقائمة الانتظار والأسعار والقوالب (والرقم السري بصيغته المشفرة محليًا). احفظ الملف في مكان آمن. إصدار سُلَّم v10.</small></p></section>`}
+  <p class="mut"><small>التصدير يشمل الطلاب والمعلمين والحصص والحضور والإجازات وقائمة الانتظار والأسعار والقوالب (الرقم السري لا يُصدَّر أبدًا — يبقى على هذا الجهاز، وعلى جهاز جديد تعيّنه من جديد). احفظ الملف في مكان آمن لأنه فيه بيانات طلاب. إصدار سُلَّم v10.</small></p></section>`}
 function importAcademy(input){const f=input.files&&input.files[0];if(!f)return;
   const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(String(r.result||''));
-    if(!d||!Array.isArray(d.students)||!Array.isArray(d.teachers)||!Array.isArray(d.sessions))throw new Error('صيغة غير صحيحة');
-    S.academy=d;ensureAcademy();acMsg='استُوردت بيانات الحصص: '+d.students.length+' طالب · '+d.teachers.length+' معلم · '+d.sessions.length+' حصة';
+    const v=validateAcademyImport(d);if(!v.ok)throw new Error(v.error);
+    const devicePin=(S.academy&&S.academy.pin)||'';
+    S.academy=d;ensureAcademy();S.academy.pin=devicePin; /* لا نستورد سرًا من ملف أبدًا */
+    acMsg='استُوردت بيانات الحصص: '+d.students.length+' طالب · '+d.teachers.length+' معلم · '+d.sessions.length+' حصة (الرقم السري بقى كما هو على هذا الجهاز)';
     save()}catch(e){acMsg='تعذّر الاستيراد: '+e.message}render()};r.readAsText(f)}
 
 /* ---------- العرض والتهيئة ولوحة المفاتيح ---------- */
@@ -1823,4 +1907,4 @@ document.addEventListener('pointermove',e=>{if(!S.focusLine||view!=='lesson')ret
   const el=$('focusline');if(el)el.style.top=focusY+'px'});
 ensureAcademy();save();render();
 /* للاختبارات الآلية فقط */
-globalThis.__sullam={acId,fmtMoney,fmtDateAr,statusPill,findConflicts,isHoliday,addHoliday,siblingInfo,studentTotal,teacherLoad,teacherCapacityFull,promoteWaitlist,parentReportData,encodeParentReport,decodeParentReport,parentLinkFor,parentReportHtml,kioskVerdict,triageMiniQuestions,triageRecommend,focusTop,b64urlEncode,b64urlDecode,SAMPLE,validateContent,contentStats,normAr,fillCorrect,fsrsNext,retrievability,MASTERY,answerText,TEMPLATE,examPool,examCheck,examScore,weakLessons,defaultState,competence,computeStreak,dayDiff,buildMixedQueue,weeklyRecap,streakStatus,parseGamePairs,validateGame,defaultAcademy,ensureAcademy,convertCur,parseOnlineRates,studentRemaining,studentUsed,academyAlerts,academyStats,teacherSalary,fillTemplate,waLink,pinHash,sessionConsumed,qrMatrix,qrPayload,parseQrPayload,qrSvg,studentFlags,recordQrAttendance,handleQrText,getState:()=>S,setState:v=>{S=v},getMixed:()=>M,setAcTab:v=>{acTab=v},setAcUnlocked:v=>{acUnlocked=v},setCurModal:v=>{curModal=v}};
+globalThis.__sullam={acId,fmtMoney,fmtDateAr,statusPill,findConflicts,isHoliday,addHoliday,siblingInfo,studentTotal,teacherLoad,teacherCapacityFull,promoteWaitlist,parentReportData,encodeParentReport,decodeParentReport,parentLinkFor,parentReportHtml,kioskVerdict,triageMiniQuestions,triageRecommend,focusTop,b64urlEncode,b64urlDecode,SAMPLE,validateContent,contentStats,normAr,fillCorrect,fsrsNext,retrievability,MASTERY,answerText,TEMPLATE,examPool,examCheck,examScore,weakLessons,defaultState,competence,computeStreak,dayDiff,buildMixedQueue,weeklyRecap,streakStatus,parseGamePairs,validateGame,defaultAcademy,ensureAcademy,convertCur,parseOnlineRates,studentRemaining,studentUsed,academyAlerts,academyStats,teacherSalary,fillTemplate,waLink,pinHash,pinHashStrong,verifyPin,pinNeedsUpgrade,academyForExport,stateForExport,validateAcademyImport,validateProgressImport,parentChecksum,sessionConsumed,qrMatrix,qrPayload,parseQrPayload,qrSvg,studentFlags,recordQrAttendance,handleQrText,getState:()=>S,setState:v=>{S=v},getMixed:()=>M,setAcTab:v=>{acTab=v},setAcUnlocked:v=>{acUnlocked=v},setCurModal:v=>{curModal=v}};

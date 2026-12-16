@@ -2,3 +2,9 @@ node_modules/
 android/
 *.keystore
 .env
+.env.*
+!.env.example
+*.jks
+*.p12
+graphify-out/
+.desloppify/

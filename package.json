@@ -14,5 +14,13 @@
   "dependencies": {
     "@capacitor/core": "^6.0.0",
     "@capacitor/android": "^6.0.0"
+  },
+  "homepage": "https://hossamaldeenhassan.github.io/Sullam/www/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HossamAldeenHassan/Sullam.git"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }

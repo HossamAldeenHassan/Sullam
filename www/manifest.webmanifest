@@ -1,9 +1,12 @@
 {
   "name": "سُلَّم",
   "short_name": "سُلَّم",
+  "description": "منصة تعليمية عربية: دروس واختبارات ومراجعة وإدارة حصص وحضور QR",
+  "id": "./",
   "lang": "ar",
   "dir": "rtl",
   "start_url": ".",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#f4f2fb",
   "theme_color": "#5b21b6",

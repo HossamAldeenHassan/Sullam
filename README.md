@@ -32,10 +32,10 @@ npm test
 ```
 
 ## النشر على GitHub Pages
-Settings ← Pages ← Deploy from branch ← main ← اختر مجلد `www` إن ظهر، أو انشر جذر المستودع وافتح `www/`.
+Settings ← Pages ← Deploy from branch ← main ← /(root). ملف `index.html` في الجذر يحوّل تلقائيًا إلى `www/` مع الحفاظ على روابط تقرير ولي الأمر (`#parent=...`)، فالرابط الرئيسي هو https://hossamaldeenhassan.github.io/Sullam/
 
 ## بناء APK
-كل push يشغّل workflow في Actions وينتج APK تجريبيًا في Artifacts. النسخة الرسمية تحتاج مفتاح توقيع ثابتًا يضيفه صاحب المشروع كأسرار، ولا يُرفع المفتاح أبدًا للمستودع.
+بعد إضافة `.github/workflows/build-apk.yml` يدويًا مرة واحدة من واجهة GitHub (صلاحية Workflows غير متاحة لوكيل الرفع)، كل push يشغّل workflow في Actions وينتج APK تجريبيًا في Artifacts. النسخة الرسمية تحتاج مفتاح توقيع ثابتًا يضيفه صاحب المشروع كأسرار، ولا يُرفع المفتاح أبدًا للمستودع.
 
 ## ملحوظة
 لا حاجة لـC++؛ التطبيق ويب أصلي HTML/CSS/JavaScript يُغلَّف بـCapacitor لأندرويد، وهو الأسلوب نفسه المستخدم في تطبيقات عربية كثيرة منشورة.

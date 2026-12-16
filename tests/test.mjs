@@ -559,7 +559,7 @@ const daysAgo = n => key(new Date(Date.now() - n * 864e5));
   t('design/sw: flat cards, tabular numbers, stale-while-revalidate cache', () => {
     assert.ok(css.includes('.card{') && css.includes('box-shadow:none'));
     assert.ok(css.includes('font-variant-numeric:tabular-nums'));
-    assert.ok(sw.includes('sullam-v10.3') && sw.includes('ignoreSearch'));
+    assert.ok(sw.includes('sullam-v10.4') && sw.includes('ignoreSearch'));
   });
 }
 
@@ -729,6 +729,49 @@ const daysAgo = n => key(new Date(Date.now() - n * 864e5));
     assert.ok(!api.validateProgressImport({ xp: '10' }).ok);
     assert.ok(!api.validateProgressImport({ xp: 10, academy: { students: [] } }).ok);
     assert.ok(!api.validateProgressImport({ xp: 10, exams: {} }).ok);
+  });
+}
+
+// Security XSS & Competitor Enhancements: partial payments, student notes, question bank, CSV, parent CSP
+{
+  const { api, ctx } = boot();
+  t('security: DOM XSS / JS-string guards on hint, why, content import __proto__', () => {
+    assert.ok(!api.validateContent(JSON.parse('{"subjects":[],"__proto__":{"x":1}}')).errors.length === false);
+    const e = api.jsEsc("a'b\\c\n<script>");
+    assert.ok(!e.includes("\n") && e.includes("\\'") && e.includes("\\x3cscript\\x3e"));
+    assert.equal(api.safeId('valid_id-1'), 'valid_id-1');
+    assert.ok(api.safeId('bad<script>').startsWith('id_'));
+    const htmlOut = api.parentReportHtml({ brand: 'سُلَّم', generated: '2026-12-16', student: '<img src=x onerror=alert(1)>', subject: 'رياضيات', teacher: 'أحمد', totalSessions: 8, used: 2, remaining: 6, present: 2, late: 0, absent: 0, price: 800, currency: 'EGP', discountPct: 0, sessions: [] });
+    assert.ok(htmlOut.includes('Content-Security-Policy'));
+    assert.ok(!htmlOut.includes('<img src=x'));
+  });
+  t('payments & student notes: partial payments, remaining balance, parent snapshot note', () => {
+    const ac = api.ensureAcademy();
+    ac.students.push({ id: 'sp1', name: 'علي', subject: 'رياضيات', teacherId: '', totalSessions: 10, pricePerSession: 100, currency: 'EGP', status: 'active', notes: 'ممتاز في الجبر، يحتاج تركيز في الهندسة' });
+    assert.equal(api.recordPayment(ac, { studentId: 'sp1', amount: -5 }).ok, false);
+    assert.equal(api.recordPayment(ac, { studentId: 'sp1', amount: 400, method: 'instapay', note: 'دفعة أولى' }).ok, true);
+    assert.equal(api.recordPayment(ac, { studentId: 'sp1', amount: 250, method: 'cash' }).ok, true);
+    const bal = api.studentBalance(ac, ac.students[0]);
+    assert.equal(bal.total, 1000); assert.equal(bal.paid, 650); assert.equal(bal.remaining, 350);
+    const rep = api.parentReportData(ac, ac.students[0], { name: 'سُلَّم' }, new Date('2026-12-16T12:00:00'));
+    assert.equal(rep.paid, 650); assert.equal(rep.remainingBal, 350);
+    assert.ok(rep.studentNote.includes('الجبر'));
+  });
+  t('question bank: aggregates across subjects and filters mistakes', () => {
+    const st = api.getState();
+    const all = api.questionBankPool(st, { subjectId: 'all', onlyMistakes: false });
+    assert.ok(all.length >= 4);
+    const first = all[0];
+    st.qstats[first.lid + ':' + first.qi] = { wrong: 2, streak: 0 };
+    const mistakes = api.questionBankPool(st, { subjectId: 'all', onlyMistakes: true });
+    assert.equal(mistakes.length, 1);
+    assert.equal(mistakes[0].lid, first.lid);
+  });
+  t('CSV export: UTF-8 BOM + neutralizes formula injection', () => {
+    const csv = api.toCsv([{ name: '=HYPERLINK("x")', note: '-10+2' }], [{ label: 'الاسم', key: 'name' }, { label: 'ملاحظة', key: 'note' }]);
+    assert.ok(csv.startsWith('\uFEFF'));
+    assert.ok(csv.includes('"\'=HYPERLINK(""x"")"'));
+    assert.ok(csv.includes('"\'-10+2"'));
   });
 }
 

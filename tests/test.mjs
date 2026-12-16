@@ -560,4 +560,17 @@ const daysAgo = n => key(new Date(Date.now() - n * 864e5));
   });
 }
 
+{
+  const { api } = boot();
+  t('real-data: compact millions, NaN guard, month-name dates, semantic pills', () => {
+    assert.ok(api.fmtMoney(1200000, 'EGP').includes('مليون'));
+    assert.ok(!api.fmtMoney(12500000, 'EGP').includes('٫'));
+    assert.equal(api.fmtMoney(NaN, 'EGP'), '—');
+    assert.ok(api.fmtDateAr('2026-12-16').includes('ديسمبر'));
+    assert.ok(api.statusPill('attended').includes('pill ok'));
+    assert.ok(api.statusPill('absent').includes('pill bad'));
+    assert.ok(api.statusPill('postponed').includes('pill warn'));
+  });
+}
+
 console.log(`\n${passed} tests passed`);

@@ -178,15 +178,15 @@ function home(){const pct=Math.round((S.xp%1000)/10),due=dueCards().length,tgt=c
   ${competenceCard()}
   ${S.streakNote?`<section class="card"><p>${esc(S.streakNote)}</p><p class="mut">${esc(streakStatus())}</p></section>`:''}
   ${mixedEntryCard()}
-  ${due?`<section class="card"><h2>🃏 ${due} بطاقة مراجعة مستحقة</h2><p class="mut">مراجعة قصيرة الآن تثبّت ما تعلمته قبل أن يتبخر.</p><button class="btn blue" onclick="go('review')">ابدأ المراجعة</button></section>`:''}
+  ${due?`<section class="card"><h2>${due} بطاقة مراجعة مستحقة</h2><p class="mut">مراجعة قصيرة الآن تثبّت ما تعلمته قبل أن يتبخر.</p><button class="btn blue" onclick="go('review')">ابدأ المراجعة</button></section>`:''}
   ${tgt?`<section class="card"><h2>تابع من حيث توقفت</h2><p><b>${esc(tgt.l.title)}</b><br><span class="mut">${esc(tgt.s.name)} · إتقان: ${MASTERY[masteryLevel(tgt.l.id)]} <span class="stars" aria-hidden="true">${masteryStars(tgt.l.id)}</span></span></p>
   <button class="btn" onclick="openLesson('${tgt.s.id}','${tgt.l.id}')">▶ ${S.progress[tgt.l.id]>0?'تابع الدرس':'ابدأ الدرس'}</button></section>`:''}
   <section class="card"><h2>نشاط آخر 7 أيام</h2><div class="week" role="img" aria-label="نقاط كل يوم: ${days.map(d=>d.label+' '+d.xp).join('، ')}">
   ${days.map(d=>`<div><i style="height:${Math.max(4,Math.round(d.xp/max*64))}px"></i>${d.label}<br>${d.xp}</div>`).join('')}</div></section>
   ${weeklyCard()}
-  ${!S.studentName?`<section class="card"><h2>👋 أهلًا بك في ${esc(S.brand.name)}</h2><p class="mut">اكتب اسم الطالب ليظهر في التقرير والشهادة.</p><label for="stname">اسم الطالب</label><input id="stname" autocomplete="name" placeholder="مثال: أحمد محمد"><button class="btn" onclick="S.studentName=document.getElementById('stname').value.trim();save();render()">حفظ الاسم</button></section>`:''}
-  <section class="card triagecard"><h2>🧭 جديد هنا؟ اختبار مستوى مجاني قصير</h2><p class="mut">٥ أسئلة في دقيقتين: هدفك ومستواك ووقتك، ثم ٣ أسئلة سريعة — ونرشّح لك نقطة بداية وخطة أسبوع. بلا حساب وبلا تشخيص أو وعود.</p><div class="row"><button class="btn" onclick="startTriage()">ابدأ الفرز المجاني</button>${S.triage?'<span class="pill blue">آخر فرز: '+esc(S.triage.subjectName||'')+' · '+esc(S.triage.path||'')+'</span>':''}</div></section>
-  <section class="card"><h2>📝 امتحان محاكي مؤقّت</h2><p class="mut">أسئلة مخلوطة من موادك، بلا تلميح ولا تغذية حتى التسليم، ثم نتيجة مفصلة ودفتر أخطاء.</p><div class="row"><button class="btn blue" onclick="go('exam')">ابدأ الامتحان</button><button class="btn alt" onclick="view='report';render()">📊 تقرير ولي الأمر</button></div></section>
+  ${!S.studentName?`<section class="card"><h2>أهلًا بك في ${esc(S.brand.name)}</h2><p class="mut">اكتب اسم الطالب ليظهر في التقرير والشهادة.</p><label for="stname">اسم الطالب</label><input id="stname" autocomplete="name" placeholder="مثال: أحمد محمد"><button class="btn" onclick="S.studentName=document.getElementById('stname').value.trim();save();render()">حفظ الاسم</button></section>`:''}
+  <section class="card triagecard"><h2>جديد هنا؟ اختبار مستوى مجاني قصير</h2><p class="mut">٥ أسئلة في دقيقتين: هدفك ومستواك ووقتك، ثم ٣ أسئلة سريعة — ونرشّح لك نقطة بداية وخطة أسبوع. بلا حساب وبلا تشخيص أو وعود.</p><div class="row"><button class="btn" onclick="startTriage()">ابدأ الفرز المجاني</button>${S.triage?'<span class="pill blue">آخر فرز: '+esc(S.triage.subjectName||'')+' · '+esc(S.triage.path||'')+'</span>':''}</div></section>
+  <section class="card"><h2>امتحان محاكي مؤقّت</h2><p class="mut">أسئلة مخلوطة من موادك، بلا تلميح ولا تغذية حتى التسليم، ثم نتيجة مفصلة ودفتر أخطاء.</p><div class="row"><button class="btn blue" onclick="go('exam')">ابدأ الامتحان</button><button class="btn alt" onclick="view='report';render()">📊 تقرير ولي الأمر</button></div></section>
   <section class="card"><h2>المهام اليومية</h2>
   ${[['أنهِ تحدي درس واحد','+40',Object.keys(S.mastery).some(k=>S.mastery[k].attempts)],
      ['اجمع '+S.dailyGoal+' نقطة خبرة اليوم','+25',todayXP>=S.dailyGoal],
@@ -348,19 +348,19 @@ function nextQuestion(){Q.pos++;Q.sel=null;Q.fill='';Q.order=[];Q.feedback=null;
 /* ---------- المراجعة المتباعدة + المطابقة ---------- */
 function review(){const due=dueCards(),fc=forecast(),all=allCards();
   const ret=S.stats.reviews?Math.round(S.stats.retained/S.stats.reviews*100):null;
-  const stats=mistakeNotebook()+`<section class="card"><h3>📈 ذاكرتك في أرقام</h3>
+  const stats=mistakeNotebook()+`<section class="card"><h3>ذاكرتك في أرقام</h3>
    <p>بطاقات كلية: <b>${all.length}</b> · مستحقة الآن: <b>${due.length}</b>
    ${ret!=null?' · نسبة الاحتفاظ: <b>'+ret+'%</b> ('+S.stats.reviews+' مراجعة)':''}</p>
    <p class="mut">توقع المستحق: ${fc.map((n,i)=>['اليوم','غدًا','بعد يومين','+3','+4','+5','+6'][i]+': '+n).join(' · ')}</p>
    <p class="mut"><small>الجدولة بنموذج صعوبة/استقرار/استرجاع (DSR) مبسّط مستوحى من FSRS، بهدف احتفاظ 90%:
    البطاقة تعود قبل أن تنساها بقليل، وكلما تذكّرتها بسهولة ابتعد موعدها.</small></p></section>`;
-  if(!due.length)return head()+mixedEntryCard()+`<section class="card"><h2>🎉 لا بطاقات مستحقة الآن</h2>
+  if(!due.length)return head()+mixedEntryCard()+`<section class="card"><h2>لا بطاقات مستحقة الآن</h2>
     <p class="mut">راجعت كل شيء. أكمل درسًا جديدًا أو عد لاحقًا — بطاقاتك مجدولة في مواعيدها.</p>
     <button class="btn" onclick="go('lessons')">الدروس</button></section>`+matchCard()+gamesCard()+stats;
   const c=due[0],st=S.srs[c.k],now=Date.now();
   const R=st?Math.round(retrievability(st,now)*100):null;
   const previews=[0,1,2,3].map(r=>fmtInterval(fsrsNext(st,r,now).due-now));
-  return head()+`<h2>🃏 مراجعة متباعدة</h2>`+mixedEntryCard()+`
+  return head()+`<h2>مراجعة متباعدة</h2>`+mixedEntryCard()+`
   <p class="mut">${due.length} بطاقة مستحقة · ${esc(c.sub)} · ${esc(c.lesson)}
   ${st?' · تذكّرك المتوقع الآن: '+R+'% · مراجعات سابقة: '+st.reps:' · بطاقة جديدة'}</p>
   <button class="flash ${flashFlip?'flipin':''}" onclick="flashFlip=!flashFlip;render()"
@@ -396,7 +396,7 @@ function speakEncourage(text){if(!S.voiceEncourage)return;
 function gamesCard(){const list=(S.games||[]).map(g=>`<div class="row"><span><b>${esc(g.title)}</b>
   <span class="mut">· ${g.pairs.length} أزواج · لُعبت ${g.plays||0} مرة${g.bestMistakes!=null?' · أفضل نتيجة: '+g.bestMistakes+' خطأ':''}</span></span>
   <button class="btn small" onclick="startCustomMatch('${g.id}')">العب</button></div>`).join('');
-  return `<section class="card"><h3>🎲 ألعاب المعلم</h3>
+  return `<section class="card"><h3>ألعاب المعلم</h3>
   <p class="mut">ألعاب مطابقة يصنعها المعلم من دروسه — من لوحة الإدارة، بلا حساب وبلا إنترنت.</p>
   ${list||'<p class="mut">لا ألعاب بعد. المعلم يضيف أول لعبة من «الإدارة» في دقيقة.</p>'}
   <label><input type="checkbox" ${S.voiceEncourage?'checked':''} onchange="S.voiceEncourage=this.checked;save();if(this.checked)speakEncourage('أحسنت، واصل التقدم')"> تشجيع صوتي عند إكمال اللعبة</label>
@@ -427,7 +427,7 @@ function importGames(input){const f=input.files&&input.files[0];if(!f)return;con
 function adminGamesCard(){const list=(S.games||[]).map(g=>`<div class="row"><span><b>${esc(g.title)}</b>
   <span class="mut">· ${g.pairs.length} أزواج · لُعبت ${g.plays||0}</span></span>
   <button class="btn alt small" onclick="if(confirm('حذف لعبة ${esc(g.title)}؟'))deleteGame('${g.id}')">حذف</button></div>`).join('');
-  return `<section class="card"><h3>🎲 ألعاب مطابقة من صنعك</h3>
+  return `<section class="card"><h3>ألعاب مطابقة من صنعك</h3>
   <p class="mut">حوّل أي درس إلى لعبة في دقيقة: عنوان، ثم كل سطر «السؤال = الإجابة» (2 إلى 12 زوجًا، بلا تكرار). تظهر للطالب في المراجعة، وتُحفظ مع تقدمه ونسخته الاحتياطية.</p>
   <p><label>عنوان اللعبة<br><input id="gtitle" placeholder="مثال: عواصم عربية"></label></p>
   <label for="gpairs">الأزواج (سطر لكل زوج)</label>
@@ -438,7 +438,7 @@ function adminGamesCard(){const list=(S.games||[]).map(g=>`<div class="row"><spa
   <label class="btn alt">⬆ استيراد ألعاب<input type="file" accept=".json,application/json" hidden onchange="importGames(this)"></label></div>
   <div aria-live="polite">${gameMsg||''}</div>${list}</section>`}
 
-function matchCard(){return `<section class="card"><h3>🧩 مطابقة سريعة</h3>
+function matchCard(){return `<section class="card"><h3>مطابقة سريعة</h3>
   <p class="mut">طابِق كل سؤال بإجابته — تدريب إضافي لا يؤثر في جدول المراجعة.</p>
   <div id="match"></div><button class="btn alt" onclick="startMatch()">ابدأ المطابقة</button></section>`}
 function startMatch(){matchGameId=null;matchDone=0;matchMistakes=0;const pool=shuffled(allCards(),Date.now()%997).slice(0,4);matchSel=null;matchTotal=pool.length;
@@ -467,7 +467,7 @@ function printView(){const s=findSub(curSub),l=findLesson(curSub,curLesson);
   <p class="printonly">الاسم: ______________________ &nbsp; التاريخ: ______________</p>
   ${l.objectives?`<div class="block mind"><b>🎯 أهداف التعلم</b><ul>${l.objectives.map(o=>`<li>${esc(o)}</li>`).join('')}</ul></div>`:''}
   ${l.blocks.filter(b=>b.t!=='check').map(blockHTML).join('')}
-  <h3>✍️ تدريبات</h3>
+  <h3>️ تدريبات</h3>
   ${(l.quiz||[]).map((q,i)=>{const t=q.type||'mcq';let opts='';
     if(t==='mcq')opts='<ul>'+q.o.map((o,j)=>`<li>${'ABCD'[j]}. ${esc(o)}</li>`).join('')+'</ul>';
     else if(t==='tf')opts='<p>صح / خطأ (ضع دائرة)</p>';
@@ -479,7 +479,7 @@ function printView(){const s=findSub(curSub),l=findLesson(curSub,curLesson);
 
 /* ---------- الصدارة والحساب ---------- */
 function rank(){const rows=[['aaser',2420],['أنت',S.xp],['Lubna',430],['s3jst',156],['joker',80]].sort((a,b)=>b[1]-a[1]);
-  return head()+`<h2>🏆 المتصدرون</h2><p class="mut">موسم الخريف · لوحة محلية تجريبية حتى ربط الحسابات</p>
+  return head()+`<h2>المتصدرون</h2><p class="mut">موسم الخريف · لوحة محلية تجريبية حتى ربط الحسابات</p>
   <section class="card">${rows.map((r,i)=>`<div class="rank"><b>#${i+1}</b><div class="ava">${esc(r[0][0])}</div>
   <div style="flex:1"><b>${esc(r[0])}</b><br><span class="mut">المثابر 1</span></div><b>${r[1]} ⚡</b></div>`).join('')}</section>`}
 function profile(){const dist=[0,0,0,0,0];allLessons().forEach(({l})=>dist[masteryLevel(l.id)]++);
@@ -492,7 +492,7 @@ function profile(){const dist=[0,0,0,0,0];allLessons().forEach(({l})=>dist[maste
   <h3>الألقاب والشارات</h3>${(S.titles||[]).map(t=>`<span class="badge">★ ${esc(t)}</span>`).join('')}
   ${dist[4]?'<span class="badge">🏆 متمكّن ×'+dist[4]+'</span>':''}</section>
   ${competenceCard(true)}${weeklyCard()}
-  <section class="card"><h3>🔥 سلسلتك بهدوء</h3><p>الحالية: <b>${S.streak} يوم</b> · الأطول: <b>${S.bestStreak||S.streak} يوم</b> · تجميدات متاحة: <b>🧊 ${S.freezes||0}</b></p>
+  <section class="card"><h3>سلسلتك بهدوء</h3><p>الحالية: <b>${S.streak} يوم</b> · الأطول: <b>${S.bestStreak||S.streak} يوم</b> · تجميدات متاحة: <b>🧊 ${S.freezes||0}</b></p>
   <p class="mut">${esc(streakStatus())} تكسب تجميدًا عند كل 7 أيام سلسلة (بحد أقصى 2)، ولك يوم سماح مجاني كل 30 يومًا. الغياب لا يمسّ إتقانك ولا نقاط كفاءتك.</p></section>
   <section class="card"><h3>إمكانية الوصول والعرض</h3>
   <p><label>حجم الخط <b>${S.fs}</b><br><input type="range" min="14" max="22" value="${S.fs}" aria-label="حجم الخط"
@@ -535,7 +535,7 @@ function mistakeItems(){const out=[];S.content.subjects.forEach(su=>su.lessons.f
   const st=S.qstats[l.id+':'+i];if(st&&st.wrong)out.push({sid:su.id,lid:l.id,qi:i,sub:su.name,lesson:l.title,q:q.q,wrong:st.wrong,streak:st.streak||0}) })));
   return out.sort((a,b)=>b.wrong-a.wrong)}
 function mistakeNotebook(){const m=mistakeItems();if(!m.length)return '';
-  return `<section class="card"><h3>📕 دفتر أخطائك (${m.length})</h3>
+  return `<section class="card"><h3>دفتر أخطائك (${m.length})</h3>
   <p class="mut">كل سؤال أخطأت فيه يبقى هنا حتى تجيب عنه صحيحًا مرتين متتاليتين في التحدي أو الامتحان، فيخرج من الدفتر.</p>
   ${m.slice(0,8).map(x=>`<div class="task"><span><b>${esc(x.q)}</b><br><span class="mut">${esc(x.sub)} · ${esc(x.lesson)} · أخطأت ${x.wrong} مرة${x.streak?' · صح مرة، باقي مرة':''}</span></span>
   <button class="btn small" onclick="openLesson('${x.sid}','${x.lid}')">راجع الدرس</button></div>`).join('')}</section>`}
@@ -560,7 +560,7 @@ function examView(){
   if(E&&E.done)return examResult();
   if(E)return examRun();
   const pool=examPool(examScope);
-  return head()+`<h2>📝 امتحان محاكي مؤقّت</h2>
+  return head()+`<h2>امتحان محاكي مؤقّت</h2>
   <section class="card"><p class="mut">امتحان تدريبي محلي: أسئلة مخلوطة، بلا تلميح ولا نتيجة حتى تسلّم. يمكنك التنقل والتعليم للمراجعة، وينتهي تلقائيًا عند نفاد الوقت. ليس امتحانًا مراقبًا.</p>
   <p><label>النطاق<br><select onchange="examScope=this.value;render()">
   <option value="all" ${examScope==='all'?'selected':''}>كل المواد</option>
@@ -653,7 +653,7 @@ function certView(){const c=certData||S.certificates[S.certificates.length-1];
   <button class="btn small" onclick="window.print()">🖨 اطبع / احفظ PDF</button></div>
   <section class="cert"><div class="logo" style="margin:auto" aria-hidden="true">${esc((S.brand.name||'س')[0])}</div>
   <p class="mut">${esc(S.brand.name)}${S.brand.teacher?' · '+esc(S.brand.teacher):''}</p>
-  <h2>🏅 شهادة إنجاز</h2><p>تشهد المنصة بأن الطالب</p>
+  <h2>شهادة إنجاز</h2><p>تشهد المنصة بأن الطالب</p>
   <p class="big">${esc(S.studentName||'— اكتب اسم الطالب من حسابي —')}</p>
   ${S.grade?'<p class="mut">'+esc(S.grade)+'</p>':''}
   <p>قد حقق <b>${c.pct}%</b> في <b>${esc(c.title)}</b></p>
@@ -669,7 +669,7 @@ function reportView(){const acc=S.stats.answered?Math.round(S.stats.correct/S.st
   return head()+`<div class="row no-print"><button class="btn alt small" onclick="go('profile')">← حسابي</button>
   <span><button class="btn alt small" onclick="shareReport()">مشاركة نصية</button>
   <button class="btn small" onclick="window.print()">🖨 اطبع / احفظ PDF</button></span></div>
-  <section class="card"><h2>📊 تقرير تقدم الطالب</h2>
+  <section class="card"><h2>تقرير تقدم الطالب</h2>
   <p><b>${esc(S.studentName||'— اكتب اسم الطالب من حسابي —')}</b>${S.grade?' · '+esc(S.grade):''}<br>
   <span class="mut">${esc(S.brand.name)}${S.brand.teacher?' · '+esc(S.brand.teacher):''} · ${new Date().toLocaleDateString('ar-EG')}</span></p>
   <div class="grid"><div class="block concept"><b>${S.xp} XP</b><br><span class="mut">نقاط الخبرة · المستوى ${S.level}</span></div>
@@ -680,7 +680,7 @@ function reportView(){const acc=S.stats.answered?Math.round(S.stats.correct/S.st
   <h3>إتقان المواد</h3>
   ${S.content.subjects.map(s=>{const m=subjectMastery(s);return `<div class="task"><span>${esc(s.icon||'📚')} ${esc(s.name)}</span><b>${m}%</b></div>
     <div class="bar light" role="progressbar" aria-valuenow="${m}" aria-valuemin="0" aria-valuemax="100" aria-label="إتقان ${esc(s.name)}"><i style="width:${m}%"></i></div>`}).join('')}
-  <h3>🎯 توصية الأسبوع</h3><ul>${recs.map(r=>'<li>'+esc(r)+'</li>').join('')}</ul>
+  <h3>توصية الأسبوع</h3><ul>${recs.map(r=>'<li>'+esc(r)+'</li>').join('')}</ul>
   <p class="mut"><small>تقرير محلي من بيانات هذا الجهاز فقط — لا يُرسل لأي خادم.</small></p></section>`}
 function shareReport(){const weak=weakLessons(),lastExam=S.exams[S.exams.length-1];
   const text='تقرير تقدم '+(S.studentName||'الطالب')+' — '+S.brand.name+'\n'
@@ -780,7 +780,7 @@ const COMP_HINT={mastery:'أعد تحدي درس لم تصل فيه إلى 60% �
   consistency:'نشاط قصير في أيام أكثر يرفعك أكثر من جلسة واحدة طويلة.',
   range:'جرّب درسًا من مادة لم تلمسها بعد.'};
 function competenceCard(full){const c=competence(S);
-  return `<section class="card"><div class="row"><h2>🎯 نقاط الكفاءة</h2><span class="pill gold">${c.label}</span></div>
+  return `<section class="card"><div class="row"><h2>نقاط الكفاءة</h2><span class="pill gold">${c.label}</span></div>
   <div class="row"><span class="compnum">${c.score}</span><span class="mut">من 1000</span></div>
   <div class="bar light" role="progressbar" aria-valuenow="${c.score}" aria-valuemin="0" aria-valuemax="1000" aria-label="نقاط الكفاءة"><i style="width:${c.score/10}%"></i></div>
   ${Object.values(c.parts).map(p=>`<div class="subrow"><span>${p.label}</span>
@@ -817,7 +817,7 @@ function buildMixedQueue(limit,st){st=st||S;limit=limit||12;
 function mixedCounts(){return{due:dueCards().length,mistakes:mistakeItems().length,weak:weakLessons().length,
   total:buildMixedQueue(12,S).length}}
 function mixedEntryCard(){const c=mixedCounts();if(!c.total)return '';
-  return `<section class="card"><h2>🔀 مراجعة مختلطة (${c.total} سؤال)</h2>
+  return `<section class="card"><h2>مراجعة مختلطة (${c.total} سؤال)</h2>
   <p class="mut">جلسة واحدة تخلط المواد بدل كتلة واحدة: بطاقات مستحقة (${c.due}) + دفتر أخطائك (${c.mistakes}) + دروس ضعيفة (${c.weak}).
   الخلط يجبرك على التمييز بين الأفكار، وهو أصعب قليلًا وأثبت في الذاكرة.</p>
   <button class="btn blue" onclick="startMixed()">ابدأ الجلسة المختلطة</button></section>`}
@@ -919,7 +919,7 @@ function weeklyCard(){const w=weeklyRecap(S);
     ?'أسبوع هادئ تمامًا — لا مشكلة. جلسة مختلطة واحدة قصيرة تعيد الإيقاع.'
     :w.activeDays>=5?'إيقاع ثابت هذا الأسبوع — الاستمرارية هي ما يبني الكفاءة.'
     :'تقدم على مهل — يوم نشاط إضافي واحد الأسبوع القادم يكفي كهدف.';
-  return `<section class="card"><h2>🗓 ملخص أسبوعك</h2>
+  return `<section class="card"><h2>ملخص أسبوعك</h2>
   <p class="mut">آخر 7 أيام (${esc(w.from)} ← ${esc(w.to)})</p>
   <div class="grid">
   <div class="block concept"><b>${w.activeDays} / 7 أيام نشاط</b><br><span class="mut">الأسبوع السابق: ${w.prevActiveDays}</span></div>
@@ -940,8 +940,8 @@ const TEMPLATE={subjects:[{id:'math',name:'الرياضيات',icon:'➗',lesson
         {type:'tf',q:'1/2 + 1/2 = 2/4.',a:false,why:'الناتج 1 صحيح.'},
         {type:'order',q:'رتّب خطوات الجمع:',items:['توحيد المقامات','جمع البسطين','تبسيط الناتج'],why:'التبسيط آخر خطوة.'}]}]}]};
 function admin(){const st=contentStats(S.content);
-  return head()+`<h2>🛠 لوحة المعلم / المحتوى</h2>
-  <section class="card"><h3>🎨 هوية المنصة (نسختك الخاصة)</h3>
+  return head()+`<h2>لوحة المعلم / المحتوى</h2>
+  <section class="card"><h3>هوية المنصة (نسختك الخاصة)</h3>
   <p class="mut">غيّر الاسم والشعار واسم المعلم/المركز ودرجة البنفسجي والأزرق — تظهر في التطبيق والتقرير والشهادة وورقة العمل فورًا.</p>
   <p><label>اسم المنصة<br><input value="${esc(S.brand.name)}" onchange="S.brand.name=this.value.trim()||'سُلَّم';save();render()"></label></p>
   <p><label>الشعار النصي<br><input value="${esc(S.brand.tagline)}" onchange="S.brand.tagline=this.value.trim();save();render()"></label></p>
@@ -1027,7 +1027,15 @@ function convertCur(amount,from,to,rates){rates=rates||ensureAcademy().rates;
   const rf=from==='EGP'?1:+rates[from],rt=to==='EGP'?1:+rates[to];
   if(!(rf>0)||!(rt>0)||!isFinite(+amount))return null;
   return Math.round((+amount)*rf/rt*100)/100}
-function fmtMoney(n,cur){return n==null?'—':(+n).toLocaleString('ar-EG',{maximumFractionDigits:2})+' '+(cur||'EGP')}
+function fmtMoney(n,cur){const v=+n;if(n==null||!isFinite(v))return '—';
+  if(Math.abs(v)>=1000000){const m=v/1000000;return (Math.abs(m)>=10?Math.round(m):Math.round(m*10)/10).toLocaleString('ar-EG')+' مليون '+(cur||'EGP')}
+  return v.toLocaleString('ar-EG',{maximumFractionDigits:2})+' '+(cur||'EGP')}
+const MONTHS_AR=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function fmtDateAr(iso){const p=String(iso||'').slice(0,10).split('-');if(p.length!==3)return esc(iso||'—');
+  const m=+p[1];if(!(m>=1&&m<=12))return esc(iso);
+  return (+p[2]).toLocaleString('ar-EG')+' '+MONTHS_AR[m-1]+' '+(+p[0]).toLocaleString('ar-EG',{useGrouping:false})}
+const SES_PILL={attended:'ok',absent:'bad',postponed:'warn',scheduled:'blue'};
+function statusPill(st){return '<span class="pill '+(SES_PILL[st]||'')+'">'+({attended:'حضر',absent:'غاب',postponed:'تأجلت',scheduled:'مجدولة'}[st]||esc(st||'—'))+'</span>'}
 /* تحليل رد خدمة أسعار أونلاين (open.er-api: base EGP, rates = وحدات العملة مقابل جنيه واحد) */
 function parseOnlineRates(payload){if(!payload||payload.result!=='success'||!payload.rates)return null;
   const out={EGP:1};let n=0;
@@ -1068,7 +1076,7 @@ function teacherName(ac,id){const t=ac.teachers.find(x=>x.id===id);return t?t.na
 function studentName(ac,id){const s=ac.students.find(x=>x.id===id);return s?s.name:'—'}
 function curOptions(sel){return Object.keys(CUR_NAMES).map(c=>`<option value="${c}" ${sel===c?'selected':''}>${c} — ${CUR_NAMES[c]}</option>`).join('')}
 function academyView(){const ac=ensureAcademy();
-  if(ac.pin&&!acUnlocked)return head()+`<section class="card"><h2>🏫 إدارة الحصص والاشتراكات</h2>
+  if(ac.pin&&!acUnlocked)return head()+`<section class="card"><h2>إدارة الحصص والاشتراكات</h2>
    <p class="mut">لوحة المتابعة محمية برقم سري على هذا الجهاز. (شاشة خصوصية محلية، ليست تشفيرًا.)</p>
    <label>الرقم السري<input id="acpin" type="password" inputmode="numeric" autocomplete="off"></label>
    <button class="btn" onclick="if(pinHash(document.getElementById('acpin').value)===ensureAcademy().pin){acUnlocked=true;acMsg='';render()}else{acMsg='رقم سري غير صحيح';render()}">دخول</button>
@@ -1079,7 +1087,7 @@ function academyView(){const ac=ensureAcademy();
   else if(acTab==='teachers')body=acTeachers(ac);else if(acTab==='schedule')body=acSchedule(ac);else if(acTab==='qr')body=acQr(ac);else if(acTab==='organize')body=acOrganize(ac);
   else if(acTab==='parent')body=acParent(ac);else if(acTab==='messages')body=acMessages(ac);
   else if(acTab==='currency')body=acCurrency(ac);else body=acSettings(ac);
-  return head()+`<h2>🏫 إدارة الحصص والاشتراكات</h2>
+  return head()+`<h2>إدارة الحصص والاشتراكات</h2>
   <p class="mut">كل البيانات على هذا الجهاز دون إنترنت (v10). لا تسجيل فيديو ولا رسائل تلقائية — الرسائل والروابط ترسلها بنفسك.</p>
   <div class="row no-print" role="tablist">${tabs.map(([v,l])=>`<button class="btn ${acTab===v?'':'alt'} small" role="tab" aria-selected="${acTab===v}" onclick="acTab='${v}';render()">${l}</button>`).join('')}</div>
   ${acMsg?'<p class="oklist">'+esc(acMsg)+'</p>':''}${body}${curModal?currencyModal(ac):''}`}
@@ -1091,10 +1099,10 @@ function acDash(ac){const st=academyStats(ac),alerts=academyAlerts(ac),month=tod
    <div class="block mind"><b>${st.teachers} معلم</b><br><span class="mut">${st.done} حصة منفذة · ${st.trial} تجريبية</span></div>
    <div class="block example"><b>حضور ${st.att} · غياب ${st.abs}</b><br><span class="mut">تأجيل ${st.post}</span></div>
    <div class="block summary"><b>رواتب ${month}</b><br><span class="mut">${fmtMoney(Math.round(totalEgp*100)/100,'EGP')} (بالأسعار المدخلة)</span></div></div>
-   ${alerts.length?'<h3>⚠ تنبيهات</h3>'+alerts.map(a=>`<div class="task"><span>${esc(a.text)}</span><button class="btn alt small" onclick="acTab='messages';msgStudent='${a.student.id}';msgKind='${a.type==='low'?'renewal':'terms'}';render()">رسالة جاهزة</button></div>`).join(''):'<p class="mut">لا تنبيهات اشتراك الآن.</p>'}
+   ${alerts.length?'<h3>تنبيهات</h3>'+alerts.map(a=>`<div class="task"><span>${esc(a.text)}</span><button class="btn alt small" onclick="acTab='messages';msgStudent='${a.student.id}';msgKind='${a.type==='low'?'renewal':'terms'}';render()">رسالة جاهزة</button></div>`).join(''):'<p class="mut">لا تنبيهات اشتراك الآن.</p>'}
    <p class="mut">🧭 قائمة الانتظار: <b>${ac.waitlist.length}</b> · إجازات قادمة: <b>${ac.holidays.filter(h=>h.date>=todayKey()).length}</b>${isHoliday(ac,todayKey())?' · <b>اليوم إجازة: '+esc(isHoliday(ac,todayKey()).label)+'</b>':''} <button class="btn alt small" onclick="acTab='organize';render()">التنظيم</button></p>
    <h3>حصص اليوم (${todayKey()})</h3>
-   ${st.today.length?st.today.map(x=>`<div class="task"><span>${esc(x.time||'')} · ${esc(studentName(ac,x.studentId))} مع ${esc(teacherName(ac,x.teacherId))}</span><span class="pill">${{attended:'حضر',absent:'غاب',postponed:'تأجلت',scheduled:'مجدولة'}[x.status]||x.status}</span></div>`).join(''):'<p class="mut">لا حصص مسجلة اليوم.</p>'}
+   ${st.today.length?st.today.map(x=>`<div class="task"><span>${esc(x.time||'')} · ${esc(studentName(ac,x.studentId))} مع ${esc(teacherName(ac,x.teacherId))}</span>${statusPill(x.status)}</div>`).join(''):'<p class="mut">لا حصص مسجلة اليوم — جدول أول حصة من تبويب «الجدول» وهتظهر هنا.</p>'}
    <h3>رواتب المعلمين — ${month}</h3>
    ${salaries.length?salaries.map(s=>`<div class="task"><span>${esc(s.teacher.name)} · ${s.count} حصة منفذة</span><b>${fmtMoney(s.amount,s.currency)}${s.currency!=='EGP'?' ≈ '+fmtMoney(s.egp,'EGP'):''}</b></div>`).join(''):'<p class="mut">أضف معلمين من تبويب المعلمين.</p>'}
    <p class="mut"><small>الراتب = الحصص المنفذة (حضور) × أجر الحصة. التحويل للجنيه بأسعار تبويب العملات.</small></p></section>`}
@@ -1159,9 +1167,9 @@ function acTeachers(ac){const month=todayKey().slice(0,7);
       .sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).slice(0,5);
     return `<div class="task"><span><b>${esc(t.name)}</b> · ${esc(t.subject||'')} · ${esc(t.phone||'')}<br>
     <span class="mut">طلابه: ${teacherLoad(ac,t.id)}${+t.maxStudents>0?' / '+t.maxStudents+(teacherCapacityFull(ac,t.id)?' (ممتلئ — الجدد لقائمة الانتظار)':''):''} · منفذ هذا الشهر: ${sal.count} حصة · الراتب ${fmtMoney(sal.amount,sal.currency)}${sal.currency!=='EGP'?' ≈ '+fmtMoney(sal.egp,'EGP'):''}</span>
-    ${busy.length?'<br><span class="mut">مواعيد مشغولة قادمة: '+busy.map(x=>esc(x.date)+' '+esc(x.time||'')).join(' · ')+'</span>':''}</span>
+    ${busy.length?'<br><span class="mut">مواعيد مشغولة قادمة: '+busy.map(x=>fmtDateAr(x.date)+' '+esc(x.time||'')).join(' · ')+'</span>':''}</span>
     <button class="btn alt small" onclick="if(confirm('حذف المعلم؟ حصصه تبقى في السجل.')){ensureAcademy().teachers=ensureAcademy().teachers.filter(x=>x.id!=='${t.id}');save();render()}">حذف</button></div>`}).join('')
-   :'<p class="mut">لا معلمين بعد.</p>'}</section>`}
+   :'<p class="mut">لا معلمين بعد — أضف أول معلم من النموذج أعلاه عشان تقدر تسند له طلاب وحصص.</p>'}</section>`}
 function addTeacher(){const ac=ensureAcademy(),v=id=>($(id)||{}).value||'';
   const name=v('tc_name').trim();if(!name){acMsg='اكتب اسم المعلم أولًا';render();return}
   ac.teachers.push({id:acId('t'),name,phone:v('tc_phone').trim(),subject:v('tc_subject').trim(),
@@ -1190,11 +1198,11 @@ function acSchedule(ac){const list=ac.sessions.slice().sort((a,b)=>(b.date+(b.ti
   <button class="btn" onclick="addSession()">💾 حفظ الحصة والتقرير</button>
   <p class="mut"><small>الحضور يُخصم من الاشتراك، والغياب يُخصم إلا إذا عُلّم «ستُعوَّض»، والتأجيل لا يُخصم. ألعاب المطابقة تُصنع من لوحة الإدارة وتُلعب من المراجعة.</small></p></section>
   <section class="card"><h3>سجل الحصص</h3>
-  ${list.length?list.map(x=>`<div class="task"><span><b>${esc(x.date)} ${esc(x.time||'')}</b> · ${esc(studentName(ac,x.studentId))} مع ${esc(teacherName(ac,x.teacherId))}${x.trial?' · تجريبية':''}<br>
+  ${list.length?list.map(x=>`<div class="task"><span><b>${fmtDateAr(x.date)} ${esc(x.time||'')}</b> · ${esc(studentName(ac,x.studentId))} مع ${esc(teacherName(ac,x.teacherId))}${x.trial?' · تجريبية':''}<br>
    <span class="mut">${esc(x.lesson||'')}${x.rating?' · التقييم: '+esc(x.rating):''}${x.homework?' · الواجب: '+esc(x.homework):''}${x.activity?' · نشاط: '+esc(x.activity):''}</span>
    ${x.notes?'<br>'+esc(x.notes):''}
    ${(x.status==='postponed'||x.status==='absent')?'<br><span class="mut">'+(x.postponeBy?'من '+(x.postponeBy==='teacher'?'المعلم':'الطالب')+' · ':'')+esc(x.reason||'')+(x.makeup?' · ستُعوَّض':' · لن تُعوَّض')+'</span>':''}</span>
-   <span class="pill">${{attended:'حضر',absent:'غاب',postponed:'تأجلت',scheduled:'مجدولة'}[x.status]||x.status}${x.room?' · '+esc(x.room):''}${x.durationMins?' · '+x.durationMins+'د':''}</span></div>`).join('')
+   <span class="pill ${SES_PILL[x.status]||''}">${{attended:'حضر',absent:'غاب',postponed:'تأجلت',scheduled:'مجدولة'}[x.status]||x.status}${x.room?' · '+esc(x.room):''}${x.durationMins?' · '+x.durationMins+'د':''}</span></div>`).join('')
    :'<p class="mut">لا حصص مسجلة بعد.</p>'}</section>`}
 function addSession(){const ac=ensureAcademy(),v=id=>($(id)||{}).value||'';
   if(!v('se_student')){acMsg='أضف طالبًا أولًا من تبويب الطلاب';render();return}
@@ -1212,9 +1220,9 @@ function addSession(){const ac=ensureAcademy(),v=id=>($(id)||{}).value||'';
     makeup:!!($('se_makeup')||{}).checked,trial:!!($('se_trial')||{}).checked,homeworkDone:!!($('se_hwdone')||{}).checked});
   acMsg='حُفظت الحصة والتقرير';save();render()}
 function acOrganize(ac){const upcoming=ac.holidays.slice().sort((a,b)=>a.date.localeCompare(b.date));
-  return `<section class="card"><h3>🧭 تنظيم الحصص</h3>
+  return `<section class="card"><h3>تنظيم الحصص</h3>
   <p class="mut">أدوات تشغيل محلية: إجازات تلغي حصصها المجدولة، قائمة انتظار عند امتلاء سعة معلم، وخصم إخوة تلقائي. منع التعارض يعمل عند حفظ أي حصة مجدولة من تبويب الجدول.</p>
-  <h3>🌴 أيام الإجازات (${ac.holidays.length})</h3>
+  <h3>أيام الإجازات (${ac.holidays.length})</h3>
   <div class="grid"><label>التاريخ<input id="ho_date" type="date" value="${todayKey()}"></label>
   <label>السبب<input id="ho_label" placeholder="عيد / إجازة سنتر / صيانة"></label></div>
   <button class="btn" onclick="submitHoliday()">➕ إضافة إجازة (تؤجل حصص اليوم المجدولة وتُعوَّض)</button>
@@ -1232,7 +1240,7 @@ function acOrganize(ac){const upcoming=ac.holidays.slice().sort((a,b)=>a.date.lo
    <span><button class="btn small" onclick="promoteWaitlistUi('${w.id}')">قبول كطالب تجريبي</button>
    <button class="btn alt small" onclick="if(confirm('حذف من قائمة الانتظار؟')){ensureAcademy().waitlist=ensureAcademy().waitlist.filter(x=>x.id!=='${w.id}');save();render()}">حذف</button></span></div>`).join('')
    :'<p class="mut">القائمة فارغة — عند امتلاء سعة معلم يدخل الطالب الجديد هنا تلقائيًا.</p>'}
-  <h3>👨‍👩‍👧‍👦 خصم الإخوة</h3>
+  <h3>‍👩‍👧‍👦 خصم الإخوة</h3>
   <label>نسبة الخصم للطالب الثاني فأكثر (%)<input type="number" min="0" max="90" value="${ac.siblingDiscountPct}"
    onchange="ensureAcademy().siblingDiscountPct=Math.max(0,Math.min(90,+this.value||0));save();render()"></label>
   <p class="mut"><small>الربط برقم ولي الأمر نفسه أو «كود العائلة» في نموذج الطالب. الخصم يظهر في قائمة الطلاب وتقرير ولي الأمر، ولا يغيّر سعر الحصة الأصلي.</small></p></section>`}
@@ -1260,7 +1268,7 @@ function acParent(ac){const s=ac.students.find(x=>x.id===parentStudent)||ac.stud
     +(last?'\nآخر حصة: '+last.date+' — '+({attended:'حضر',absent:'غاب',postponed:'تأجلت',scheduled:'مجدولة'}[last.status]||last.status)
       +(last.lesson?'\nالدرس: '+last.lesson:'')+(last.rating?'\nتقييم الحصة: '+last.rating:'')+(last.homework?'\nالواجب القادم: '+last.homework:'')
       +(last.notes?'\nملاحظات: '+last.notes:''):'');
-  return `<section class="card"><h3>👨‍👩‍👧 لوحة الطالب وولي الأمر</h3>
+  return `<section class="card"><h3>‍👩‍👧 لوحة الطالب وولي الأمر</h3>
   <label>الطالب<select onchange="parentStudent=this.value;render()">${ac.students.map(x=>`<option value="${x.id}" ${x.id===s.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
   <div class="grid">
    <div class="block concept"><b>وصل إلى</b><br>${esc(last?(last.lesson||'—'):'لا حصص بعد')}${last&&last.homework?'<br><span class="mut">الواجب القادم: '+esc(last.homework)+'</span>':''}${last&&last.rating?'<br><span class="mut">تقييم الحصة: '+esc(last.rating)+'</span>':''}</div>
@@ -1275,14 +1283,14 @@ function acParent(ac){const s=ac.students.find(x=>x.id===parentStudent)||ac.stud
   ${(()=>{const d=parentReportData(ac,s,S.brand);
     const base=(typeof location!=='undefined'&&location.href)?location.href:'';
     const link=parentLinkFor(d,base);
-    return `<h3>🔗 رابط ولي أمر بلا حساب</h3>
+    return `<h3>رابط ولي أمر بلا حساب</h3>
   <p class="mut">رابط واحد يفتح تقرير ${esc(s.name)} (حضور/واجب/متبقي/متأخرات) بلا حساب ولا كلمة سر وبلا خادم: البيانات لقطة داخل الرابط نفسه بتاريخ ${esc(d.generated)}. من يملك الرابط يراه، فأرسله لولي الأمر فقط، وأنشئ رابطًا جديدًا بعد تحديث البيانات.</p>
   <label>رابط التقرير<input id="parent_link" readonly dir="ltr" value="${esc(link)}" onclick="this.select()"></label>
   <div class="row no-print"><button class="btn" onclick="copyParentLink()">📋 نسخ الرابط</button>
   <button class="btn blue" onclick="shareParentLink()">مشاركة</button>
   <a class="btn alt" style="text-decoration:none" target="_blank" rel="noopener" href="${waLink(s.parentPhone,'تقرير '+s.name+' — '+S.brand.name+' (بلا حساب): '+link)}">💬 واتساب بالرابط</a>
   <button class="btn alt" onclick="downloadParentHtml()">⬇ تقرير HTML قابل للطباعة</button></div>`})()}
-  <h3>سجل الحصص</h3>${mine.length?mine.slice(0,15).map(x=>`<div class="task"><span>${esc(x.date)} ${esc(x.time||'')} · ${esc(x.lesson||'')}</span><span class="pill">${{attended:'حضر',absent:'غاب',postponed:'تأجلت',scheduled:'مجدولة'}[x.status]||x.status}</span></div>`).join(''):'<p class="mut">لا حصص بعد.</p>'}</section>`}
+  <h3>سجل الحصص</h3>${mine.length?mine.slice(0,15).map(x=>`<div class="task"><span>${fmtDateAr(x.date)} ${esc(x.time||'')} · ${esc(x.lesson||'')}</span>${statusPill(x.status)}</div>`).join(''):'<p class="mut">لا حصص بعد — أول حصة تتسجل للطالب هتظهر هنا بسجلها وحالتها.</p>'}</section>`}
 function currentParentData(){const ac=ensureAcademy();
   const s=ac.students.find(x=>x.id===parentStudent)||ac.students[0];
   return s?parentReportData(ac,s,S.brand):null}
@@ -1305,7 +1313,7 @@ function acMessages(ac){const s=ac.students.find(x=>x.id===msgStudent)||ac.stude
       sessions:s.totalSessions,remaining:rem,price:s.pricePerSession,currency:s.currency,
       total:(+s.totalSessions||0)*(+s.pricePerSession||0),link:s.meetLink||'',date:'',time:''});
     phone=s.parentPhone}
-  return `<section class="card"><h3>💬 قوالب رسائل — تُرسل يدويًا</h3>
+  return `<section class="card"><h3>قوالب رسائل — تُرسل يدويًا</h3>
   <p class="mut">لا إرسال تلقائي: اختر القالب والطالب، عدّل النص إن شئت، ثم انسخ أو افتح واتساب وأرسلي بنفسك.</p>
   <div class="grid"><label>القالب<select onchange="msgKind=this.value;render()">${kinds.map(([v,l])=>`<option value="${v}" ${msgKind===v?'selected':''}>${l}</option>`).join('')}</select></label>
   <label>الطالب<select onchange="msgStudent=this.value;render()">${ac.students.map(x=>`<option value="${x.id}" ${s&&x.id===s.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label></div>
@@ -1322,7 +1330,7 @@ function ratesTable(ac){const codes=Object.keys(ac.rates).filter(c=>c!=='EGP');
    <td>${ac.rates[c]>0?fmtMoney(convertCur(100,'EGP',c,ac.rates),c):'—'}</td></tr>`).join('')}
   </tbody></table></div>
   <p class="mut"><small>المصدر: ${esc(ac.ratesSource||'يدوي')}${ac.ratesUpdated?' · آخر تحديث: '+esc(String(ac.ratesUpdated).slice(0,10)):''}. الأسعار تقريبية للإدارة الداخلية، ليست سعر صرف رسميًا.</small></p>`}
-function acCurrency(ac){return `<section class="card"><h3>💱 أسعار العملات مقابل الجنيه المصري</h3>
+function acCurrency(ac){return `<section class="card"><h3>أسعار العملات مقابل الجنيه المصري</h3>
   <p class="mut">عدّل أي سعر يدويًا فيُحفظ فورًا ويُستخدم في اشتراكات الطلاب ورواتب المعلمين. أو حدّثي أونلاين عند توفر الإنترنت — عند الفشل تبقى أسعارك اليدوية كما هي.</p>
   <div class="row"><button class="btn" onclick="curModal=true;render()">🪟 فتح نافذة الأسعار</button>
   <button class="btn blue" onclick="fetchRatesOnline()">🌐 تحديث أونلاين</button></div>
@@ -1337,7 +1345,7 @@ function acCurrency(ac){return `<section class="card"><h3>💱 أسعار الع
   <h3>إضافة عملة</h3><div class="row"><select id="newcur" style="flex:1">${Object.keys(CUR_NAMES).filter(c=>!(c in ac.rates)).map(c=>`<option value="${c}">${c} — ${CUR_NAMES[c]}</option>`).join('')}</select>
   <button class="btn alt" onclick="ensureAcademy().rates[document.getElementById('newcur').value]=0;save();render()">➕ أضفها للجدول</button></div></section>`}
 function currencyModal(ac){return `<div class="modalback" role="dialog" aria-modal="true" aria-label="أسعار العملات">
-  <div class="modal"><div class="row"><h3>💱 أسعار العملات — الجنيه المصري</h3>
+  <div class="modal"><div class="row"><h3>أسعار العملات — الجنيه المصري</h3>
   <button class="btn alt small" onclick="curModal=false;render()" aria-label="إغلاق">✕ إغلاق</button></div>
   <p class="mut">عدّل الأسعار يدويًا، أو حدّثي أونلاين. المصدر والتاريخ أسفل الجدول.</p>
   <button class="btn blue" onclick="fetchRatesOnline()">🌐 تحديث أونلاين الآن</button>
@@ -1521,7 +1529,7 @@ function stopQrScan(){if(qrTimer)clearTimeout(qrTimer);qrTimer=null;
   const v=$('qr_video');if(v){v.hidden=true;v.srcObject=null}}
 function acQr(ac){const today=todayKey();
   const todays=ac.attendance.filter(a=>a.date===today);
-  return `<section class="card no-print"><h3>📷 مسح حضور الطالب</h3>
+  return `<section class="card no-print"><h3>مسح حضور الطالب</h3>
   <p class="mut">كل شيء على الجهاز دون إنترنت: الكارت يُولّد محليًا، والمسح بكاميرا الموبايل. الحضور يُخصم من الاشتراك مرة واحدة في اليوم، والتأخير يُحسب بعد موعد الحصة المجدولة + ${ac.qrLateGrace} دقيقة.</p>
   <div class="row"><button class="btn" onclick="startQrScan()">📷 فتح الكاميرا والمسح</button>
   <button class="btn alt" onclick="stopQrScan()">إيقاف الكاميرا</button>
@@ -1544,9 +1552,9 @@ function acQr(ac){const today=todayKey();
   <h3>حضور اليوم (${todays.length})</h3>
   ${todays.length?todays.map(a=>{const st=ac.students.find(s=>s.id===a.studentId);
     return `<div class="task"><span><b>${esc(st?st.name:'—')}</b> · ${esc(a.time)} · ${a.source==='qr'?'مسح QR':'يدوي'}${a.arrears?' · 🔴 متأخرات':''}${a.homeworkPending?' · 📝 واجب ناقص':''}</span>
-    <span class="pill">${a.status==='late'?'متأخر':'حاضر'}</span></div>`}).join(''):'<p class="mut">لا حضور مسجل اليوم بعد.</p>'}
+    <span class="pill ${a.status==='late'?'warn':'ok'}">${a.status==='late'?'متأخر':'حاضر'}</span></div>`}).join(''):'<p class="mut">لا حضور مسجل اليوم بعد — امسح كارت أول طالب أو سجّل حضوره يدويًا وهيظهر هنا.</p>'}
   </section>
-  <section class="card"><div class="row no-print"><h3>🖨 كروت الطلاب القابلة للطباعة (${ac.students.length})</h3>
+  <section class="card"><div class="row no-print"><h3>كروت الطلاب القابلة للطباعة (${ac.students.length})</h3>
   <button class="btn alt" onclick="window.print()">طباعة الكروت</button></div>
   <p class="mut no-print">اطبع وقصّ كل كارت للطالب. الكود لا يحتوي بيانات شخصية — رقم الطالب الداخلي فقط.</p>
   <div class="qrcards">${ac.students.length?ac.students.map(s=>`<div class="qrcard">
@@ -1644,14 +1652,14 @@ function parentReportCards(d){const stat=(big,label,cls)=>'<div class="block '+(
    +(d.arrears?'<p class="errlist">🔴 انتهت حصص الاشتراك — يحتاج تجديدًا لمتابعة الحصص.</p>'
      :d.lowBalance?'<p class="warnlist">🟡 اقترب انتهاء الاشتراك (متبقي '+d.remaining+') — وقت التجديد قريب.</p>':'')
    +(d.discountPct?'<p class="mut">خصم إخوة '+d.discountPct+'% مطبق · إجمالي الباقة '+fmtMoney(d.price,d.currency)+'</p>':'')
-   +'<h3>آخر الحصص</h3>'+(d.sessions.length?d.sessions.map(x=>'<div class="task"><span><b>'+esc(x.date)+' '+esc(x.time)+'</b> · '+esc(x.lesson||'حصة')
+   +'<h3>آخر الحصص</h3>'+(d.sessions.length?d.sessions.map(x=>'<div class="task"><span><b>'+fmtDateAr(x.date)+' '+esc(x.time)+'</b> · '+esc(x.lesson||'حصة')
       +(x.homework?'<br><span class="mut">الواجب: '+esc(x.homework)+'</span>':'')
       +(x.rating?'<br><span class="mut">التقييم: '+esc(x.rating)+'</span>':'')+'</span><span class="pill">'+esc(SES_AR[x.status]||x.status)+'</span></div>').join('')
      :'<p class="mut">لا حصص مسجلة بعد.</p>')}
 function parentLinkView(){const d=parentSnapshot;
   if(!d)return '<section class="card"><h2>رابط تقرير غير صالح</h2><p class="mut">الرابط ناقص أو تالف — اطلب من الإدارة رابطًا جديدًا. لا حاجة لحساب أو كلمة سر.</p></section>';
   return '<section class="card parentreport"><p class="mut">'+esc(d.brand)+' · تقرير ولي أمر · لقطة بتاريخ '+esc(d.generated)+'</p>'
-   +'<h2>👨‍👩‍👧 '+esc(d.student)+'</h2><p class="mut">'+esc(d.subject||'')+(d.teacher&&d.teacher!=='—'?' · المعلم: '+esc(d.teacher):'')+'</p>'
+   +'<h2>‍👩‍👧 '+esc(d.student)+'</h2><p class="mut">'+esc(d.subject||'')+(d.teacher&&d.teacher!=='—'?' · المعلم: '+esc(d.teacher):'')+'</p>'
    +parentReportCards(d)
    +'<p class="mut"><small>هذا الرابط يعرض لقطة وقت إنشائها بلا حساب وبلا خادم — من يملك الرابط يراها، فلا تشاركه علنًا. لأحدث وضع اطلب رابطًا جديدًا من الإدارة.</small></p>'
    +'<div class="row no-print"><button class="btn alt" onclick="window.print()">🖨 طباعة / حفظ PDF</button></div></section>'}
@@ -1741,7 +1749,7 @@ function triageView(){if(!T)T={step:0,goal:'',subjectId:'',level:'',timePerWeek:
      +opts.map((o,i)=>opt(o,'triageAnswer('+i+')')).join('')
      +'<p class="mut"><small>لا بأس إن أخطأت — الهدف اختيار نقطة بداية، لا درجة نهائية.</small></p>'}
   const totalSteps=4+Math.max(1,T.mini.length),done=T.result?totalSteps:Math.min(T.step,totalSteps);
-  return head()+'<section class="card"><div class="row"><h2>🧭 فرز مجاني قصير</h2><span class="pill blue">بلا حساب</span></div>'
+  return head()+'<section class="card"><div class="row"><h2>فرز مجاني قصير</h2><span class="pill blue">بلا حساب</span></div>'
    +'<div class="bar light" role="progressbar" aria-valuenow="'+Math.round(done/totalSteps*100)+'" aria-valuemin="0" aria-valuemax="100" aria-label="تقدم الفرز"><i style="width:'+Math.round(done/totalSteps*100)+'%"></i></div>'
    +body+'<p class="mut"><small>فرز إرشادي محلي من محتوى سُلَّم الحالي — ليس تشخيصًا ولا وعدًا بنتيجة.</small></p></section>'}
 function shareTriage(){const r=S.triage;if(!r)return;
@@ -1766,7 +1774,7 @@ function focusLineHtml(){if(!S.focusLine)return'';
    +'<span><button class="btn alt small" aria-label="تحريك المسطرة لأعلى" onclick="moveFocusLine(-44)">↑</button> '
    +'<button class="btn alt small" aria-label="تحريك المسطرة لأسفل" onclick="moveFocusLine(44)">↓</button></span></div>'}
 
-function acSettings(ac){return `<section class="card"><h3>⚙ إعدادات إدارة الحصص</h3>
+function acSettings(ac){return `<section class="card"><h3>إعدادات إدارة الحصص</h3>
   <p class="mut">${ac.pin?'الرقم السري مفعّل على لوحة إدارة الحصص.':'لا رقم سري بعد — أي شخص يفتح التطبيق يرى بيانات الحصص.'}</p>
   <label>${ac.pin?'رقم سري جديد':'تعيين رقم سري للإدارة'}<input id="newpin" type="password" inputmode="numeric" autocomplete="new-password"></label>
   <div class="row"><button class="btn" onclick="const p=document.getElementById('newpin').value;if(p.length<4){acMsg='الرقم السري 4 أرقام على الأقل';render();return}ensureAcademy().pin=pinHash(p);acUnlocked=true;acMsg='حُفظ الرقم السري';save();render()">حفظ الرقم السري</button>
@@ -1808,4 +1816,4 @@ document.addEventListener('pointermove',e=>{if(!S.focusLine||view!=='lesson')ret
   const el=$('focusline');if(el)el.style.top=focusY+'px'});
 ensureAcademy();save();render();
 /* للاختبارات الآلية فقط */
-globalThis.__sullam={findConflicts,isHoliday,addHoliday,siblingInfo,studentTotal,teacherLoad,teacherCapacityFull,promoteWaitlist,parentReportData,encodeParentReport,decodeParentReport,parentLinkFor,parentReportHtml,kioskVerdict,triageMiniQuestions,triageRecommend,focusTop,b64urlEncode,b64urlDecode,SAMPLE,validateContent,contentStats,normAr,fillCorrect,fsrsNext,retrievability,MASTERY,answerText,TEMPLATE,examPool,examCheck,examScore,weakLessons,defaultState,competence,computeStreak,dayDiff,buildMixedQueue,weeklyRecap,streakStatus,parseGamePairs,validateGame,defaultAcademy,ensureAcademy,convertCur,parseOnlineRates,studentRemaining,studentUsed,academyAlerts,academyStats,teacherSalary,fillTemplate,waLink,pinHash,sessionConsumed,qrMatrix,qrPayload,parseQrPayload,qrSvg,studentFlags,recordQrAttendance,handleQrText,getState:()=>S,setState:v=>{S=v},getMixed:()=>M,setAcTab:v=>{acTab=v},setAcUnlocked:v=>{acUnlocked=v},setCurModal:v=>{curModal=v}};
+globalThis.__sullam={fmtMoney,fmtDateAr,statusPill,findConflicts,isHoliday,addHoliday,siblingInfo,studentTotal,teacherLoad,teacherCapacityFull,promoteWaitlist,parentReportData,encodeParentReport,decodeParentReport,parentLinkFor,parentReportHtml,kioskVerdict,triageMiniQuestions,triageRecommend,focusTop,b64urlEncode,b64urlDecode,SAMPLE,validateContent,contentStats,normAr,fillCorrect,fsrsNext,retrievability,MASTERY,answerText,TEMPLATE,examPool,examCheck,examScore,weakLessons,defaultState,competence,computeStreak,dayDiff,buildMixedQueue,weeklyRecap,streakStatus,parseGamePairs,validateGame,defaultAcademy,ensureAcademy,convertCur,parseOnlineRates,studentRemaining,studentUsed,academyAlerts,academyStats,teacherSalary,fillTemplate,waLink,pinHash,sessionConsumed,qrMatrix,qrPayload,parseQrPayload,qrSvg,studentFlags,recordQrAttendance,handleQrText,getState:()=>S,setState:v=>{S=v},getMixed:()=>M,setAcTab:v=>{acTab=v},setAcUnlocked:v=>{acUnlocked=v},setCurModal:v=>{curModal=v}};

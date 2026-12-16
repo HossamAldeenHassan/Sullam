@@ -1,7 +1,7 @@
 /* سُلَّم — service worker: كاش فوري + تحديث في الخلفية (stale-while-revalidate)
    عشان الإصلاحات توصل لنسخة الويب من غير ما المستخدم يمسح الكاش يدويًا.
    أوفلاين: النسخة المحفوظة بتشتغل زي ما هي. */
-const C='sullam-v10.4';const A=['./','index.html','css/app.css','js/data.js','js/app.js','manifest.webmanifest','assets/icon.svg'];
+const C='sullam-v10.5';const A=['./','index.html','css/app.css','js/data.js','js/app.js','manifest.webmanifest','assets/icon.svg'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(A)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

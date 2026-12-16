@@ -38,6 +38,7 @@ const jsEsc=s=>String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").re
 const safeId=s=>/^[A-Za-z0-9_-]{1,64}$/.test(String(s||''))?String(s):'id_'+Math.random().toString(36).slice(2,10);
 function revealHint(btn){if(!btn)return;const p=document.createElement('p');p.className='mut';p.textContent='💡 '+(btn.dataset.hint||'');btn.replaceWith(p)}
 function announce(t){const el=$('live');if(el)el.textContent=t}
+function toast(msg,kind=''){announce(msg);const t=$('toast');if(!t)return;t.textContent=msg;t.className='toast show'+(kind?' '+kind:'');if(typeof clearTimeout==='function')clearTimeout(t._h);if(typeof setTimeout==='function')t._h=setTimeout(()=>{t.className='toast'},3200)}
 function addXP(n){S.xp+=n;const k=todayKey();S.activity[k]=(S.activity[k]||0)+n;
   if(S.lastDay!==k){const r=computeStreak(S,k);
     S.streak=r.streak;S.freezes=r.freezes;S.lastGrace=r.lastGrace;S.bestStreak=r.bestStreak;S.lastFreezeAward=r.lastFreezeAward;S.lastDay=k;
@@ -161,9 +162,11 @@ function contentStats(d){let lessons=0,questions=0,types={};
 /* ---------- الواجهات ---------- */
 function nav(){const items=[['home','🏠 الرئيسية'],['lessons','📚 الدروس'],['review','🃏 المراجعة'],['exam','📝 الامتحان'],['profile','👤 حسابي'],['academy','🗓 إدارة الحصص'],['admin','🛠 الإدارة']];
   const due=dueCards().length;
-  $('nav').innerHTML=items.map(([v,l])=>`<button class="${view===v?'on':''}" aria-current="${view===v?'page':'false'}" onclick="go('${v}')">${l}${v==='review'&&due?' ('+due+')':''}</button>`).join('')}
+  $('nav').innerHTML=items.map(([v,l])=>`<button class="${view===v?'on':''}" aria-current="${view===v?'page':'false'}" onclick="go('${v}')">${l}${v==='review'&&due?' ('+due+')':''}</button>`).join('');
+  const onBtn=$('nav').querySelector&&$('nav').querySelector('button.on');if(onBtn&&typeof onBtn.scrollIntoView==='function')onBtn.scrollIntoView({inline:'center',block:'nearest'})}
 function go(v){view=v;render();const a=$('app');if(a)a.focus({preventScroll:true});window.scrollTo(0,0)}
-function head(){const b=S.brand;return `<div class="brand"><div class="logo" aria-hidden="true">${esc((b.name||'س').trim()[0]||'س')}</div><div><h1>${esc(b.name)}</h1><p>${esc(b.tagline)}</p></div></div>`}
+function toggleDarkQuick(){S.dark=!S.dark;save();render();toast(S.dark?'تم تفعيل الوضع الليلي':'تم تفعيل الوضع النهاري')}
+function head(){const b=S.brand;return `<div class="brand"><div class="logo" aria-hidden="true">${esc((b.name||'س').trim()[0]||'س')}</div><div style="flex:1"><h1>${esc(b.name)}</h1><p>${esc(b.tagline)}</p></div><button class="btn alt small no-print" type="button" onclick="toggleDarkQuick()" aria-label="تبديل الوضع الليلي">${S.dark?'☀️':'🌙'}</button></div>`}
 function continueTarget(){ /* آخر درس بدأته ولم تكمله، وإلا أول درس غير مكتمل */
   for(const {s,l} of allLessons())if(S.progress[l.id]>0&&!S.done[l.id])return{s,l};
   for(const {s,l} of allLessons())if(!S.done[l.id])return{s,l};
@@ -212,7 +215,7 @@ function lessons(){if(!curSub){
   <div class="path">${s.lessons.map((l,i)=>{const un=lessonUnlocked(s,i),ml=masteryLevel(l.id);return `
   <div class="step"><button class="node ${S.done[l.id]?'done':''} ${un?'':'lock'} ${ml===4?'m4':''}" ${un?'':'aria-disabled="true"'}
     aria-label="${esc(l.title)}، إتقان ${MASTERY[ml]}${un?'':'، مقفل حتى تتقن الدرس السابق'}"
-    onclick="${un?`openLesson('${jsEsc(s.id)}','${jsEsc(l.id)}')`:`announce('أكمل الدرس السابق أولًا');alert('🔒 أكمل الدرس السابق أو حقق فيه 60% على الأقل لتفتح هذا الدرس')`}">
+    onclick="${un?`openLesson('${jsEsc(s.id)}','${jsEsc(l.id)}')`:`toast('🔒 أكمل الدرس السابق أو حقق فيه 60% على الأقل لتفتح هذا الدرس')`}">
     ${un?(S.done[l.id]?'✓':'▶'):'🔒'}</button>
   <span>${esc(l.title)}<br><small class="mut">${l.mins||15} دقيقة · ${l.xp||40} XP · ${MASTERY[ml]}</small>
   <br><span class="stars" aria-hidden="true">${masteryStars(l.id)}</span></span></div>`}).join('')}</div>`}
@@ -266,13 +269,13 @@ function gotoStep(i){const l=findLesson(curSub,curLesson);if(!l)return;
   const total=(l.objectives&&l.objectives.length?1:0)+l.blocks.length+1;
   S.progress[l.id]=Math.max(0,Math.min(total-1,i));save();render()}
 function finishLesson(id,xp){if(!S.done[id]){S.done[id]=1;addXP(xp);announce('اكتمل الدرس')}
-  save();alert('🎉 أحسنت! اكتمل الدرس'+(S.done[id]?'':'')+' — جرّب التحدي لرفع إتقانك.');go('lessons')}
+  save();go('lessons');toast('🎉 أحسنت! اكتمل الدرس — جرّب التحدي لرفع إتقانك.','ok')}
 
 /* ---------- محرك الاختبار: اختيار / صح-خطأ / ملء فراغ / ترتيب + إعادة الأخطاء ---------- */
 function shuffled(arr,seed){const a=arr.slice();let s=seed||7;
   for(let i=a.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[a[i],a[j]]=[a[j],a[i]]}
   if(a.length>1&&a.every((v,i)=>v===arr[i]))a.push(a.shift());return a}
-function startQuiz(){const l=findLesson(curSub,curLesson);if(!l||!(l.quiz||[]).length){alert('لا أسئلة في هذا الدرس بعد.');return}
+function startQuiz(){const l=findLesson(curSub,curLesson);if(!l||!(l.quiz||[]).length){toast('لا أسئلة في هذا الدرس بعد.');return}
   Q={queue:l.quiz.map((_,i)=>i),pos:0,firstTotal:l.quiz.length,firstCorrect:0,streak:0,bestStreak:0,
      sel:null,fill:'',order:[],feedback:null,retried:new Set(),done:false};
   view='quiz';render();window.scrollTo(0,0)}
@@ -322,6 +325,7 @@ function quiz(){const l=findLesson(curSub,curLesson);
       <button class="btn" id="nextq" onclick="nextQuestion()">${Q.pos+1>=total?'عرض النتيجة':'السؤال التالي ←'}</button>`
     :`<button class="btn" ${canSubmit?'':'disabled'} onclick="submitAnswer()">تأكيد الإجابة</button>`}
     <p><button class="btn alt small" onclick="if(confirm('إنهاء التحدي الآن؟ لن تُحسب نتيجة جزئية.')){Q=null;view='lesson';render()}">إنهاء التحدي</button></p>
+    <p class="mut kbd-hint"><small>اختصارات لوحة المفاتيح: الأرقام 1–4 للاختيار، ثم Enter للتحقق والمتابعة.</small></p>
     </section>`}
 function isCorrectChoice(q,i){return (q.type||'mcq')==='tf'?(i===0)===!!q.a:i===q.a}
 function moveOrder(i,d){const j=i+d;if(j<0||j>=Q.order.length)return;
@@ -745,11 +749,11 @@ function shareReport(){const weak=weakLessons(),lastExam=S.exams[S.exams.length-
     +(lastExam?'\nآخر امتحان محاكي: '+lastExam.pct+'%':'')
     +(weak.length?'\nيحتاج مراجعة: '+weak.map(w=>w.lesson).join('، '):'');
   if(navigator.share)navigator.share({title:'تقرير تقدم الطالب',text}).catch(()=>{});
-  else if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>alert('نُسخ التقرير — الصقه في واتساب أو أي مكان.'));
+  else if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>toast('نُسخ التقرير — الصقه في واتساب أو أي مكان.','ok'));
   else prompt('انسخ التقرير:',text)}
 function restoreProgress(input){const f=input.files&&input.files[0];if(!f)return;
-  const r=new FileReader();r.onload=()=>{let d;try{d=JSON.parse(String(r.result||''))}catch(e){alert('ملف غير صالح.');return}
-    const v=validateProgressImport(d);if(!v.ok){alert(v.error);return}
+  const r=new FileReader();r.onload=()=>{let d;try{d=JSON.parse(String(r.result||''))}catch(e){toast('ملف غير صالح.','bad');return}
+    const v=validateProgressImport(d);if(!v.ok){toast(v.error,'bad');return}
     if(!confirm('استعادة النسخة الاحتياطية؟ سيُستبدل تقدمك الحالي على هذا الجهاز.'))return;
     const content=S.content,devicePin=(S.academy&&S.academy.pin)||'';S=Object.assign(defaultState(),d);ensureAcademy();S.academy.pin=devicePin;
     if(!S.content||!Array.isArray(S.content.subjects))S.content=content;
@@ -878,7 +882,7 @@ function mixedEntryCard(){const c=mixedCounts();if(!c.total)return '';
   الخلط يجبرك على التمييز بين الأفكار، وهو أصعب قليلًا وأثبت في الذاكرة.</p>
   <button class="btn blue" onclick="startMixed()">ابدأ الجلسة المختلطة</button></section>`}
 function startMixed(){const items=buildMixedQueue(12,S);
-  if(!items.length){alert('لا أسئلة للمراجعة المختلطة الآن — أكمل درسًا جديدًا أولًا.');return}
+  if(!items.length){toast('لا أسئلة للمراجعة المختلطة الآن — أكمل درسًا جديدًا أولًا.');return}
   M={items,pos:0,correct:0,sel:null,fill:'',order:[],feedback:null,done:false,results:[]};
   view='mixed';render();window.scrollTo(0,0)}
 function mixedView(){
@@ -919,6 +923,7 @@ function mixedView(){
       <button class="btn" id="nextmixed" onclick="nextMixed()">${M.pos+1>=M.items.length?'عرض النتيجة':'السؤال التالي ←'}</button>`
     :`<button class="btn" ${canSubmit?'':'disabled'} onclick="submitMixed()">تأكيد الإجابة</button>`}
     <p><button class="btn alt small" onclick="if(confirm('إنهاء الجلسة الآن؟ ما أجبته محفوظ.')){M=null;go('review')}">إنهاء الجلسة</button></p>
+    <p class="mut kbd-hint"><small>اختصارات لوحة المفاتيح: الأرقام 1–4 للاختيار، ثم Enter للتحقق والمتابعة.</small></p>
     </section>`}
 function mixedPickOrder(i){const it=M.items[M.pos],q=it.q;
   const pool=shuffled(q.items,(it.qi+1)*17).filter(x=>!M.order.includes(x));
@@ -1438,7 +1443,7 @@ function acCurrency(ac){return `<section class="card"><h3>أسعار العمل�
   <b id="cv_out" aria-live="polite"></b>
   <h3>إضافة عملة</h3><div class="row"><select id="newcur" style="flex:1">${Object.keys(CUR_NAMES).filter(c=>!(c in ac.rates)).map(c=>`<option value="${c}">${c} — ${CUR_NAMES[c]}</option>`).join('')}</select>
   <button class="btn alt" onclick="ensureAcademy().rates[document.getElementById('newcur').value]=0;save();render()">➕ أضفها للجدول</button></div></section>`}
-function currencyModal(ac){return `<div class="modalback" role="dialog" aria-modal="true" aria-label="أسعار العملات">
+function currencyModal(ac){return `<div class="modalback" role="dialog" aria-modal="true" aria-label="أسعار العملات" onclick="if(event.target===this){curModal=false;render()}">
   <div class="modal"><div class="row"><h3>أسعار العملات — الجنيه المصري</h3>
   <button class="btn alt small" onclick="curModal=false;render()" aria-label="إغلاق">✕ إغلاق</button></div>
   <p class="mut">عدّل الأسعار يدويًا، أو حدّثي أونلاين. المصدر والتاريخ أسفل الجدول.</p>
@@ -1867,7 +1872,7 @@ function shareTriage(){const r=S.triage;if(!r)return;
   const text='ملخص فرز سُلَّم المجاني\nالمادة: '+r.subjectName+' · أسئلة سريعة: '+r.score+'/'+r.total
    +'\nنقطة البداية: '+r.lessonTitle+'\n'+r.path+' · '+r.perWeek+'\n'+r.trial;
   if(navigator.share)navigator.share({title:'ملخص الفرز',text}).catch(()=>{});
-  else if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>alert('نُسخ ملخص الفرز — الصقه للمعلم في واتساب.'));
+  else if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>toast('نُسخ ملخص الفرز — الصقه للمعلم في واتساب.','ok'));
   else prompt('انسخ ملخص الفرز:',text)}
 
 /* ---------- v10: مسطرة تركيز سطر للقراءة ---------- */
@@ -1950,7 +1955,7 @@ function questionBankPool(st,opts){st=st||S;opts=opts||{};
   return out}
 function startBankPractice(){const items=questionBankPool(S,{subjectId:bankSub,onlyMistakes:bankOnlyMistakes}).slice(0,15)
   .map(it=>({sid:it.sid,lid:it.lid,qi:it.qi,sub:it.sub,lesson:it.lesson,q:it.q,sources:[it.wrong?'دفتر أخطاء':'بنك الأسئلة']}));
-  if(!items.length){alert('لا أسئلة مطابقة للفلتر الآن.');return}
+  if(!items.length){toast('لا أسئلة مطابقة للفلتر الآن.');return}
   M={items,pos:0,correct:0,sel:null,fill:'',order:[],feedback:null,done:false,results:[]};
   view='mixed';render();window.scrollTo(0,0)}
 function questionBankView(){const pool=questionBankPool(S,{subjectId:bankSub,onlyMistakes:bankOnlyMistakes});
@@ -1988,9 +1993,12 @@ function exportAcademyCsv(kind){const ac=ensureAcademy(),d=todayKey();
 
 function render(){applyPrefs();
   const views={home,lessons,lesson,quiz,review,mixed:mixedView,exam:examView,report:reportView,cert:certView,profile,admin,academy:academyView,print:printView,triage:triageView,parentlink:parentLinkView,bank:questionBankView};
-  $('app').innerHTML=(views[view]||home)();
+  const off=(typeof navigator!=='undefined'&&navigator.onLine===false)?'<div class="offline-banner" role="status">أنت تعمل أوفلاين — كل دروسك وتقدمك محفوظ على هذا الجهاز</div>':'';
+  $('app').innerHTML=off+((views[view]||home)());
   if(view==='parentlink'){const n=$('nav');if(n){n.innerHTML='';if(n.style)n.style.display='none'}}else nav()}
+try{if(typeof window!=='undefined'&&window.addEventListener){window.addEventListener('online',render);window.addEventListener('offline',render)}}catch(e){}
 document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&curModal){curModal=false;render();return}
   if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement&&document.activeElement.tagName||''))return;
   if(view==='lesson'&&!readAll){const l=findLesson(curSub,curLesson);if(!l)return;
     const cur=S.progress[l.id]||0;
@@ -1999,11 +2007,11 @@ document.addEventListener('keydown',e=>{
   if(view==='quiz'&&Q&&!Q.done){const q=curQ(),t=q.type||'mcq';
     if(!Q.feedback&&(t==='mcq'||t==='tf')&&/^[1-9]$/.test(e.key)){
       const n=t==='tf'?2:q.o.length,i=+e.key-1;if(i<n){Q.sel=i;render()}}
-    if(e.key==='Enter'&&Q.feedback)nextQuestion()}
+    if(e.key==='Enter'){if(Q.feedback)nextQuestion();else if(Q.sel!=null||t==='fill'||t==='order')submitAnswer()}}
   if(view==='mixed'&&M&&!M.done){const q=M.items[M.pos].q,t=q.type||'mcq';
     if(!M.feedback&&(t==='mcq'||t==='tf')&&/^[1-9]$/.test(e.key)){
       const n=t==='tf'?2:q.o.length,i=+e.key-1;if(i<n){M.sel=i;render()}}
-    if(e.key==='Enter'&&M.feedback)nextMixed()}});
+    if(e.key==='Enter'){if(M.feedback)nextMixed();else if(M.sel!=null||t==='fill'||t==='order')submitMixed()}}});
 document.addEventListener('pointermove',e=>{if(!S.focusLine||view!=='lesson')return;
   focusY=focusTop(e.clientY,typeof innerHeight!=='undefined'?innerHeight:800);
   const el=$('focusline');if(el)el.style.top=focusY+'px'});

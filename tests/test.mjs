@@ -559,7 +559,7 @@ const daysAgo = n => key(new Date(Date.now() - n * 864e5));
   t('design/sw: flat cards, tabular numbers, stale-while-revalidate cache', () => {
     assert.ok(css.includes('.card{') && css.includes('box-shadow:none'));
     assert.ok(css.includes('font-variant-numeric:tabular-nums'));
-    assert.ok(sw.includes('sullam-v10.4') && sw.includes('ignoreSearch'));
+    assert.ok(sw.includes('sullam-v10.5') && sw.includes('ignoreSearch'));
   });
 }
 
@@ -772,6 +772,15 @@ const daysAgo = n => key(new Date(Date.now() - n * 864e5));
     assert.ok(csv.startsWith('\uFEFF'));
     assert.ok(csv.includes('"\'=HYPERLINK(""x"")"'));
     assert.ok(csv.includes('"\'-10+2"'));
+  });
+  t('UX pass: non-blocking toast, Escape modal close, dark toggle, larger dots, zero alert()', () => {
+    const appJs = fs.readFileSync(new URL('../www/js/app.js', import.meta.url), 'utf8');
+    const css = fs.readFileSync(new URL('../www/css/app.css', import.meta.url), 'utf8');
+    const idx = fs.readFileSync(new URL('../www/index.html', import.meta.url), 'utf8');
+    assert.ok(!/\balert\(/.test(appJs), 'blocking alert() calls must be removed');
+    assert.ok(idx.includes('id="toast"'));
+    assert.ok(css.includes('.toast') && css.includes('min-height:28px'));
+    assert.ok(appJs.includes('toggleDarkQuick') && appJs.includes("e.key==='Escape'&&curModal"));
   });
 }
 

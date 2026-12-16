@@ -6,19 +6,13 @@
 function todayKey(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function defaultState(){return{schemaVersion:10,focusLine:false,focusSize:1,triage:null,academy:null,games:[],voiceEncourage:false,freezes:1,bestStreak:0,lastGrace:null,lastFreezeAward:0,freezeLog:[],streakNote:'',daily:{},compHistory:{},studentName:'',grade:'',brand:{name:'سُلَّم',tagline:'تعلّم يصعد بك، درجة درجة',teacher:'',theme:''},xp:0,level:1,streak:0,done:{},dark:false,hc:false,rm:false,spaced:false,fs:16,reminder:'18:37',dailyGoal:50,content:SAMPLE,titles:[],srs:{},mastery:{},progress:{},activity:{},stats:{answered:0,correct:0,reviews:0,retained:0},backup:null,lastDay:null,exams:[],certificates:[],history:[],qstats:{}}}
 let S;
-try{
-  const v10=JSON.parse(localStorage.getItem('sullam10')||'null');
-  const v9=JSON.parse(localStorage.getItem('sullam9')||'null');
-  const v8=JSON.parse(localStorage.getItem('sullam8')||'null');
-  const v7=JSON.parse(localStorage.getItem('sullam7')||'null');
-  const v6=JSON.parse(localStorage.getItem('sullam6')||'null');
-  const v5=JSON.parse(localStorage.getItem('sullam5')||'null');
-  const v4=JSON.parse(localStorage.getItem('sullam4')||'null');
-  const v3=JSON.parse(localStorage.getItem('sullam3')||'null');
-  const v2=JSON.parse(localStorage.getItem('sullam2')||'null');
-  S=Object.assign(defaultState(),v10||v9||v8||v7||v6||v5||v4||v3||v2||{}); /* نسخ لا نقل: النسخ القديمة تبقى سليمة للرجوع */
-  if(v2&&!v3){/* ترحيل: المحتوى القديم بلا أنواع أسئلة جديدة يبقى صالحًا، والأسئلة القديمة تُعامل اختيارًا من متعدد */}
-}catch(e){S=defaultState()}
+{ /* كل مفتاح يُقرأ وحده: تلف أحدث نسخة لا يمسح الكل، نرجع لأقدم نسخة سليمة (والقديمة لا تُكتب فوقها أبدًا) */
+  const readKey=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');
+    return(v&&typeof v==='object'&&!Array.isArray(v))?v:null}catch(e){return null}};
+  const found=['sullam10','sullam9','sullam8','sullam7','sullam6','sullam5','sullam4','sullam3','sullam2']
+    .map(readKey).find(Boolean);
+  S=Object.assign(defaultState(),found||{});
+}
 S.srs=S.srs||{};S.mastery=S.mastery||{};S.progress=S.progress||{};S.activity=S.activity||{};
 S.stats=Object.assign({answered:0,correct:0,reviews:0,retained:0},S.stats||{});
 S.brand=Object.assign({name:'سُلَّم',tagline:'تعلّم يصعد بك، درجة درجة',teacher:'',theme:''},S.brand||{});
@@ -28,6 +22,12 @@ const save=()=>{try{const ck=todayKey();S.compHistory=S.compHistory||{};S.compHi
   [S.compHistory,S.daily||{}].forEach(o=>{const ks=Object.keys(o).sort();while(ks.length>200)delete o[ks.shift()]});
   localStorage.setItem('sullam10',JSON.stringify(S))}catch(e){announce('تعذّر الحفظ: مساحة التخزين ممتلئة، صدّر نسخة احتياطية من حسابي')}};
 let view='home',curSub=null,curLesson=null,hideVerse=false,vsize=22,searchQ='',readAll=false;
+/* تبويب آخر حفظ؟ نتبنّى نسخته بدل الكتابة فوقها بنسختنا القديمة (لا معاملة متعددة التبويبات محليًا) */
+try{if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('storage',e=>{
+  if(!e||e.key!=='sullam10'||!e.newValue)return;
+  try{const v=JSON.parse(e.newValue);if(!v||typeof v!=='object'||Array.isArray(v))return;
+    S=Object.assign(defaultState(),v);S.schemaVersion=10;ensureAcademy();render()}catch(err){}
+})}catch(e){}
 let flashFlip=false,matchSel=null,matchGameId=null,matchDone=0,matchTotal=0,matchMistakes=0,gameMsg='',pendingImport=null,importReport=null,showKey=false,importText='';
 let Q=null; /* جلسة اختبار */
 let E=null,examTimer=null,certData=null; /* جلسة امتحان مؤقت */
@@ -1071,7 +1071,7 @@ function waLink(phone,text){const p=String(phone||'').replace(/[^\d]/g,'');
   return p?'https://wa.me/'+p+'?text='+encodeURIComponent(text||''):'#'}
 
 let acTab='dash',acUnlocked=false,acMsg='',curModal=false,ratesMsg='',parentStudent='',msgStudent='',msgKind='welcomeTrial',acStudentsLimit=50;
-function acId(p){return p+Date.now().toString(36)+Math.floor(Math.random()*999)}
+let acSeq=0;function acId(p){return p+Date.now().toString(36)+'_'+(++acSeq).toString(36)+Math.floor(Math.random()*46656).toString(36)}
 function teacherName(ac,id){const t=ac.teachers.find(x=>x.id===id);return t?t.name:'—'}
 function studentName(ac,id){const s=ac.students.find(x=>x.id===id);return s?s.name:'—'}
 function curOptions(sel){return Object.keys(CUR_NAMES).map(c=>`<option value="${c}" ${sel===c?'selected':''}>${c} — ${CUR_NAMES[c]}</option>`).join('')}
@@ -1478,7 +1478,8 @@ function recordQrAttendance(ac,studentId,opts){opts=opts||{};
   const rec={id:acId('a'),studentId:st.id,date,time,status,source:opts.source||'qr',
     arrears:flags.arrears,lowBalance:flags.lowBalance,homeworkPending:flags.homeworkPending};
   ac.attendance.push(rec);
-  const sched=ac.sessions.find(x=>x.studentId===st.id&&x.date===date&&x.status==='scheduled');
+  /* حصة اليوم المسجلة يدويًا (حضور/غياب) تُعاد استخدامها: المسح لا يخصم مرة ثانية في اليوم نفسه */
+  const sched=ac.sessions.find(x=>x.studentId===st.id&&x.date===date&&(x.status==='scheduled'||x.status==='attended'||x.status==='absent'));
   if(sched){sched.status='attended';sched.attendanceId=rec.id;if(!sched.time)sched.time=time}
   else ac.sessions.push({id:acId('x'),studentId:st.id,teacherId:st.teacherId||'',date,time,
     status:'attended',lesson:'حضور QR',homework:'',rating:'',activity:'',notes:'سُجل بالمسح '+(status==='late'?'(متأخر)':'(في الموعد)'),
@@ -1637,9 +1638,15 @@ function parentReportData(ac,st,brand,now){now=now||new Date();
     next:next?{date:next.date,time:next.time||'',lesson:cut(next.lesson,120)}:null,
     sessions:mine.slice(0,8).map(x=>({date:x.date,time:x.time||'',status:x.status,
       lesson:cut(x.lesson,120),homework:cut(x.homework,140),rating:cut(x.rating,40)}))}}
-function encodeParentReport(data){return b64urlEncode(JSON.stringify(data))}
+function parentChecksum(body){let h=5381;const t='sullam-parent:'+JSON.stringify(body);
+  for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return h.toString(36)}
+/* بصمة سلامة ضد التلف/التعديل العارض فقط — ليست توقيعًا سريًا، فمن يملك الرابط يقدر يعيد حسابها */
+function encodeParentReport(data){const body=Object.assign({},data);delete body.chk;
+  body.chk=parentChecksum(body);return b64urlEncode(JSON.stringify(body))}
 function decodeParentReport(code){const raw=b64urlDecode(code);if(!raw)return null;
-  try{const d=JSON.parse(raw);return(d&&d.v===10&&d.student)?d:null}catch(e){return null}}
+  try{const d=JSON.parse(raw);if(!d||d.v!==10||!d.student||!d.chk)return null;
+    const chk=d.chk,body=Object.assign({},d);delete body.chk;
+    return parentChecksum(body)===chk?d:null}catch(e){return null}}
 function parentLinkFor(data,base){return String(base||'').split('#')[0]+'#parent='+encodeParentReport(data)}
 const SES_AR={attended:'حضر ✓',absent:'غاب',postponed:'تأجلت',scheduled:'مجدولة'};
 function parentReportCards(d){const stat=(big,label,cls)=>'<div class="block '+(cls||'concept')+' statcard"><b>'+esc(big)+'</b><br><span class="mut">'+esc(label)+'</span></div>';
@@ -1816,4 +1823,4 @@ document.addEventListener('pointermove',e=>{if(!S.focusLine||view!=='lesson')ret
   const el=$('focusline');if(el)el.style.top=focusY+'px'});
 ensureAcademy();save();render();
 /* للاختبارات الآلية فقط */
-globalThis.__sullam={fmtMoney,fmtDateAr,statusPill,findConflicts,isHoliday,addHoliday,siblingInfo,studentTotal,teacherLoad,teacherCapacityFull,promoteWaitlist,parentReportData,encodeParentReport,decodeParentReport,parentLinkFor,parentReportHtml,kioskVerdict,triageMiniQuestions,triageRecommend,focusTop,b64urlEncode,b64urlDecode,SAMPLE,validateContent,contentStats,normAr,fillCorrect,fsrsNext,retrievability,MASTERY,answerText,TEMPLATE,examPool,examCheck,examScore,weakLessons,defaultState,competence,computeStreak,dayDiff,buildMixedQueue,weeklyRecap,streakStatus,parseGamePairs,validateGame,defaultAcademy,ensureAcademy,convertCur,parseOnlineRates,studentRemaining,studentUsed,academyAlerts,academyStats,teacherSalary,fillTemplate,waLink,pinHash,sessionConsumed,qrMatrix,qrPayload,parseQrPayload,qrSvg,studentFlags,recordQrAttendance,handleQrText,getState:()=>S,setState:v=>{S=v},getMixed:()=>M,setAcTab:v=>{acTab=v},setAcUnlocked:v=>{acUnlocked=v},setCurModal:v=>{curModal=v}};
+globalThis.__sullam={acId,fmtMoney,fmtDateAr,statusPill,findConflicts,isHoliday,addHoliday,siblingInfo,studentTotal,teacherLoad,teacherCapacityFull,promoteWaitlist,parentReportData,encodeParentReport,decodeParentReport,parentLinkFor,parentReportHtml,kioskVerdict,triageMiniQuestions,triageRecommend,focusTop,b64urlEncode,b64urlDecode,SAMPLE,validateContent,contentStats,normAr,fillCorrect,fsrsNext,retrievability,MASTERY,answerText,TEMPLATE,examPool,examCheck,examScore,weakLessons,defaultState,competence,computeStreak,dayDiff,buildMixedQueue,weeklyRecap,streakStatus,parseGamePairs,validateGame,defaultAcademy,ensureAcademy,convertCur,parseOnlineRates,studentRemaining,studentUsed,academyAlerts,academyStats,teacherSalary,fillTemplate,waLink,pinHash,sessionConsumed,qrMatrix,qrPayload,parseQrPayload,qrSvg,studentFlags,recordQrAttendance,handleQrText,getState:()=>S,setState:v=>{S=v},getMixed:()=>M,setAcTab:v=>{acTab=v},setAcUnlocked:v=>{acUnlocked=v},setCurModal:v=>{curModal=v}};

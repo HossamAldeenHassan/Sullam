@@ -26,6 +26,7 @@ function boot(preset = {}) {
     FileReader: class {},
   };
   ctx.window = ctx; ctx.globalThis = ctx; ctx.scrollTo = () => {};
+  ctx.__listeners = {}; ctx.addEventListener = (type, fn) => { ctx.__listeners[type] = fn };
   vm.createContext(ctx);
   vm.runInContext(script, ctx);
   return { ctx, store, els, api: ctx.__sullam };
@@ -556,7 +557,7 @@ const daysAgo = n => key(new Date(Date.now() - n * 864e5));
   t('design/sw: flat cards, tabular numbers, stale-while-revalidate cache', () => {
     assert.ok(css.includes('.card{') && css.includes('box-shadow:none'));
     assert.ok(css.includes('font-variant-numeric:tabular-nums'));
-    assert.ok(sw.includes('sullam-v10.1') && sw.includes('ignoreSearch'));
+    assert.ok(sw.includes('sullam-v10.2') && sw.includes('ignoreSearch'));
   });
 }
 
@@ -572,5 +573,120 @@ const daysAgo = n => key(new Date(Date.now() - n * 864e5));
     assert.ok(api.statusPill('postponed').includes('pill warn'));
   });
 }
+
+// 13) Worst day (SPEC.md): duplicate/rapid QR, concurrent tabs, large data, parent integrity, corrupt state
+{
+  const { api } = boot();
+  const ac = api.defaultAcademy();
+  ac.students.push({ id: 's1', name: 'يوسف', teacherId: 't1', totalSessions: 8, pricePerSession: 100, currency: 'EGP', status: 'active' });
+  t('worst: 50 rapid duplicate QR scans consume exactly once', () => {
+    let first = null, dups = 0;
+    for (let i = 0; i < 50; i++) {
+      const r = api.recordQrAttendance(ac, 's1', { date: '2026-12-16', time: '09:0' + (i % 10), source: 'qr', status: i ? 'late' : undefined });
+      if (i === 0) first = r; else if (r.duplicate) dups++;
+    }
+    assert.equal(first.duplicate, false); assert.equal(dups, 49);
+    assert.equal(ac.attendance.length, 1); assert.equal(ac.sessions.length, 1);
+    assert.equal(ac.attendance[0].status, 'present'); // forced-late duplicates never overwrite
+    assert.equal(api.studentRemaining(ac, ac.students[0]), 7);
+  });
+  t('worst: QR after manual attended/absent same day does not double-consume', () => {
+    ac.sessions.push({ id: 'xm', studentId: 's1', teacherId: 't1', date: '2026-12-17', time: '10:00', status: 'attended', lesson: 'يدوي' });
+    const before = ac.sessions.length;
+    const r1 = api.recordQrAttendance(ac, 's1', { date: '2026-12-17', time: '10:01', source: 'qr' });
+    assert.equal(r1.ok, true); assert.equal(ac.sessions.length, before);
+    assert.equal(ac.sessions.find(x => x.id === 'xm').attendanceId, r1.record.id);
+    ac.sessions.push({ id: 'xa', studentId: 's1', teacherId: 't1', date: '2026-12-18', time: '10:00', status: 'absent', makeup: false });
+    const r2 = api.recordQrAttendance(ac, 's1', { date: '2026-12-18', time: '10:30', source: 'qr' });
+    assert.equal(r2.ok, true); assert.equal(ac.sessions.length, before + 1);
+    assert.equal(ac.sessions.find(x => x.id === 'xa').status, 'attended');
+    assert.equal(api.studentRemaining(ac, ac.students[0]), 5); // 8 - 3 days, never 2/day
+  });
+  t('worst: rapid id creation never collides (5000 in one burst)', () => {
+    const ids = new Set(); for (let i = 0; i < 5000; i++) ids.add(api.acId('s'));
+    assert.equal(ids.size, 5000);
+  });
+}
+{
+  const { api, ctx, store } = boot();
+  t('worst: other-tab save is adopted, stale tab does not clobber it', () => {
+    assert.equal(typeof ctx.__listeners.storage, 'function');
+    const other = JSON.parse(JSON.stringify(api.getState()));
+    other.studentName = 'من تبويب آخر'; other.xp = 777;
+    ctx.__listeners.storage({ key: 'sullam10', newValue: JSON.stringify(other) });
+    assert.equal(api.getState().studentName, 'من تبويب آخر');
+    assert.equal(api.getState().xp, 777);
+    ctx.__listeners.storage({ key: 'sullam10', newValue: '{corrupt' }); // ignored, no crash
+    ctx.__listeners.storage({ key: 'other', newValue: '{}' });
+    assert.equal(api.getState().xp, 777);
+    assert.ok(store.has('sullam10'));
+  });
+  t('worst: rapid sequential edits all persist (200 scans, distinct students)', () => {
+    const ac = api.ensureAcademy();
+    for (let i = 0; i < 200; i++)
+      ac.students.push({ id: 'r' + i, name: 'طالب ' + i, teacherId: '', totalSessions: 8, pricePerSession: 50, currency: 'EGP', status: 'active' });
+    for (let i = 0; i < 200; i++) ctx.handleQrText(api.qrPayload(ac.students[i]), 'qr');
+    const saved = JSON.parse(store.get('sullam10'));
+    assert.equal(saved.academy.attendance.length, 200);
+    assert.equal(new Set(saved.academy.attendance.map(a => a.id)).size, 200);
+    assert.equal(saved.academy.sessions.filter(x => x.status === 'attended').length, 200);
+  });
+}
+{
+  const v9raw = JSON.stringify({ schemaVersion: 9, xp: 4242, studentName: 'ناجي',
+    academy: { pin: '', rates: { EGP: 1 }, templates: {}, teachers: [],
+      students: [{ id: 's1', name: 'يوسف', totalSessions: 8, status: 'active' }], sessions: [], attendance: [] } });
+  const { api, store } = boot({ sullam10: '{truncated', sullam9: v9raw });
+  t('worst: corrupt sullam10 falls back to sullam9 instead of wiping to default', () => {
+    assert.equal(api.getState().xp, 4242);
+    assert.equal(api.getState().studentName, 'ناجي');
+    assert.equal(api.ensureAcademy().students.length, 1);
+    assert.equal(store.get('sullam9'), v9raw); // older copy untouched
+    assert.equal(JSON.parse(store.get('sullam10')).schemaVersion, 10);
+  });
+  const bad = boot({ sullam10: '["not","an","object"]', sullam9: v9raw });
+  t('worst: wrong-type sullam10 also falls back', () => {
+    assert.equal(bad.api.getState().xp, 4242);
+  });
+}
+{
+  const { api } = boot();
+  const ac = api.defaultAcademy();
+  ac.teachers.push({ id: 't1', name: 'سارة', payPerSession: 50, currency: 'EGP' });
+  for (let i = 0; i < 2000; i++)
+    ac.students.push({ id: 's' + i, name: 'طالب ' + i, subject: 'رياضيات', teacherId: 't1',
+      totalSessions: 40, pricePerSession: 100, currency: 'EGP', status: 'active', parentPhone: '2010000000' + i });
+  for (let i = 0; i < 20000; i++)
+    ac.sessions.push({ id: 'x' + i, studentId: 's' + (i % 2000), teacherId: 't1',
+      date: '2026-12-' + String(1 + (i % 28)).padStart(2, '0'), time: '10:00',
+      status: i % 10 === 0 ? 'absent' : 'attended', lesson: 'درس ' + i, homework: 'واجب ' + i });
+  t('worst: large data 2000 students / 20000 sessions stays exact', () => {
+    const st = api.academyStats(ac);
+    assert.equal(st.students, 2000); assert.equal(st.att, 18000); assert.equal(st.abs, 2000);
+    assert.equal(api.studentRemaining(ac, ac.students[0]), 30); // 10 sessions, all consumed
+    const bytes = JSON.stringify(ac).length;
+    assert.ok(bytes < 5_000_000, 'academy JSON bytes=' + bytes); // under typical localStorage quota
+  });
+  t('worst: parent snapshot stays bounded and phone-free at large scale', () => {
+    ac.students[0].name = 'اسم'.repeat(200);
+    const d = api.parentReportData(ac, ac.students[0], { name: 'سُلَّم' }, new Date('2026-12-16T12:00:00'));
+    assert.equal(d.sessions.length, 8); assert.ok(d.student.length <= 80);
+    const link = api.parentLinkFor(d, 'https://example.github.io/Sullam/');
+    assert.ok(link.length < 4000, 'link length=' + link.length);
+    assert.ok(!link.includes('20100000000'));
+    assert.equal(api.decodeParentReport(link.split('#parent=')[1]).remaining, d.remaining);
+  });
+  t('worst: parent snapshot tampering/truncation/legacy-no-checksum rejected', () => {
+    const d = api.parentReportData(ac, ac.students[1], { name: 'سُلَّم' }, new Date('2026-12-16T12:00:00'));
+    const code = api.encodeParentReport(d);
+    assert.equal(api.decodeParentReport(code).student, d.student);
+    const forged = JSON.parse(api.b64urlDecode(code)); forged.remaining = 99; // edit without fixing chk
+    assert.equal(api.decodeParentReport(api.b64urlEncode(JSON.stringify(forged))), null);
+    assert.equal(api.decodeParentReport(code.slice(0, -6)), null);
+    const legacy = { ...d }; delete legacy.chk;
+    assert.equal(api.decodeParentReport(api.b64urlEncode(JSON.stringify(legacy))), null);
+  });
+}
+
 
 console.log(`\n${passed} tests passed`);

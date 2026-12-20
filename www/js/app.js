@@ -1,15 +1,15 @@
 
 'use strict';
-/* سُلَّم v10 — رابط ولي أمر بلا حساب + تنظيم حصص + كشك باب + فرز مجاني + مسطرة تركيز، فوق v9 حضور QR أوفلاين وفوق v8 — منصة تعليمية عامة: إدارة حصص واشتراكات عامة (لا أكاديمية قرآن؛ ذلك تطبيق مستقل لاحقًا)، فوق v7. */
+/* سُلَّم v11 — إنذار مبكر بإجراء واحد + متأخرات الأقدم أولًا وإيصال + استيراد طلاب CSV/Excel بلا تكرار + مركز تجريبي قابل للحذف بضغطة + صفحة معلم محلية بلا حساب، فوق v10 — رابط ولي أمر بلا حساب + تنظيم حصص + كشك باب + فرز مجاني + مسطرة تركيز، فوق v9 حضور QR أوفلاين وفوق v8 — منصة تعليمية عامة: إدارة حصص واشتراكات عامة (لا أكاديمية قرآن؛ ذلك تطبيق مستقل لاحقًا)، فوق v7. */
 /* المحتوى الافتراضي في js/data.js */
 /* ---------- الحالة والترحيل من v2 ---------- */
 function todayKey(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function defaultState(){return{schemaVersion:10,focusLine:false,focusSize:1,triage:null,academy:null,games:[],voiceEncourage:false,freezes:1,bestStreak:0,lastGrace:null,lastFreezeAward:0,freezeLog:[],streakNote:'',daily:{},compHistory:{},studentName:'',grade:'',brand:{name:'سُلَّم',tagline:'تعلّم يصعد بك، درجة درجة',teacher:'',theme:''},xp:0,level:1,streak:0,done:{},dark:false,hc:false,rm:false,spaced:false,fs:16,reminder:'18:37',dailyGoal:50,content:SAMPLE,titles:[],srs:{},mastery:{},progress:{},activity:{},stats:{answered:0,correct:0,reviews:0,retained:0},backup:null,lastDay:null,exams:[],certificates:[],history:[],qstats:{}}}
+function defaultState(){return{schemaVersion:11,focusLine:false,focusSize:1,triage:null,academy:null,games:[],voiceEncourage:false,freezes:1,bestStreak:0,lastGrace:null,lastFreezeAward:0,freezeLog:[],streakNote:'',daily:{},compHistory:{},studentName:'',grade:'',brand:{name:'سُلَّم',tagline:'تعلّم يصعد بك، درجة درجة',teacher:'',theme:''},xp:0,level:1,streak:0,done:{},dark:false,hc:false,rm:false,spaced:false,fs:16,reminder:'18:37',dailyGoal:50,content:SAMPLE,titles:[],srs:{},mastery:{},progress:{},activity:{},stats:{answered:0,correct:0,reviews:0,retained:0},backup:null,lastDay:null,exams:[],certificates:[],history:[],qstats:{}}}
 let S;
 { /* كل مفتاح يُقرأ وحده: تلف أحدث نسخة لا يمسح الكل، نرجع لأقدم نسخة سليمة (والقديمة لا تُكتب فوقها أبدًا) */
   const readKey=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');
     return(v&&typeof v==='object'&&!Array.isArray(v))?v:null}catch(e){return null}};
-  const found=['sullam10','sullam9','sullam8','sullam7','sullam6','sullam5','sullam4','sullam3','sullam2']
+  const found=['sullam11','sullam10','sullam9','sullam8','sullam7','sullam6','sullam5','sullam4','sullam3','sullam2']
     .map(readKey).find(Boolean);
   S=Object.assign(defaultState(),found||{});
 }
@@ -17,16 +17,16 @@ S.srs=S.srs||{};S.mastery=S.mastery||{};S.progress=S.progress||{};S.activity=S.a
 S.stats=Object.assign({answered:0,correct:0,reviews:0,retained:0},S.stats||{});
 S.brand=Object.assign({name:'سُلَّم',tagline:'تعلّم يصعد بك، درجة درجة',teacher:'',theme:''},S.brand||{});
 S.exams=S.exams||[];S.certificates=S.certificates||[];S.history=S.history||[];S.qstats=S.qstats||{};S.studentName=S.studentName||'';S.grade=S.grade||'';
-S.schemaVersion=10;S.focusLine=!!S.focusLine;S.focusSize=S.focusSize===2?2:1;S.triage=S.triage||null;S.games=Array.isArray(S.games)?S.games.filter(g=>g&&g.title&&Array.isArray(g.pairs)&&g.pairs.length>=2):[];S.voiceEncourage=!!S.voiceEncourage;if(S.freezes==null)S.freezes=1;S.bestStreak=Math.max(S.bestStreak||0,S.streak||0);S.freezeLog=S.freezeLog||[];S.daily=S.daily||{};S.compHistory=S.compHistory||{};
+S.schemaVersion=11;S.focusLine=!!S.focusLine;S.focusSize=S.focusSize===2?2:1;S.triage=S.triage||null;S.games=Array.isArray(S.games)?S.games.filter(g=>g&&g.title&&Array.isArray(g.pairs)&&g.pairs.length>=2):[];S.voiceEncourage=!!S.voiceEncourage;if(S.freezes==null)S.freezes=1;S.bestStreak=Math.max(S.bestStreak||0,S.streak||0);S.freezeLog=S.freezeLog||[];S.daily=S.daily||{};S.compHistory=S.compHistory||{};
 const save=()=>{try{const ck=todayKey();S.compHistory=S.compHistory||{};S.compHistory[ck]=competence(S).score;
   [S.compHistory,S.daily||{}].forEach(o=>{const ks=Object.keys(o).sort();while(ks.length>200)delete o[ks.shift()]});
-  localStorage.setItem('sullam10',JSON.stringify(S))}catch(e){announce('تعذّر الحفظ: مساحة التخزين ممتلئة، صدّر نسخة احتياطية من حسابي')}};
+  localStorage.setItem('sullam11',JSON.stringify(S))}catch(e){announce('تعذّر الحفظ: مساحة التخزين ممتلئة، صدّر نسخة احتياطية من حسابي')}};
 let view='home',curSub=null,curLesson=null,hideVerse=false,vsize=22,searchQ='',readAll=false;
 /* تبويب آخر حفظ؟ نتبنّى نسخته بدل الكتابة فوقها بنسختنا القديمة (لا معاملة متعددة التبويبات محليًا) */
 try{if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('storage',e=>{
-  if(!e||e.key!=='sullam10'||!e.newValue)return;
+  if(!e||e.key!=='sullam11'||!e.newValue)return;
   try{const v=JSON.parse(e.newValue);if(!v||typeof v!=='object'||Array.isArray(v))return;
-    S=Object.assign(defaultState(),v);S.schemaVersion=10;ensureAcademy();render()}catch(err){}
+    S=Object.assign(defaultState(),v);S.schemaVersion=11;ensureAcademy();render()}catch(err){}
 })}catch(e){}
 let flashFlip=false,matchSel=null,matchGameId=null,matchDone=0,matchTotal=0,matchMistakes=0,gameMsg='',pendingImport=null,importReport=null,showKey=false,importText='';
 let Q=null; /* جلسة اختبار */
@@ -510,7 +510,7 @@ function profile(){const dist=[0,0,0,0,0];allLessons().forEach(({l})=>dist[maste
   <p><label><input type="checkbox" ${S.spaced?'checked':''} onchange="S.spaced=this.checked;save();render()"> تباعد أسطر أوسع (أسهل للقراءة)</label></p>
   <p><label><input type="checkbox" ${S.focusLine?'checked':''} onchange="S.focusLine=this.checked;save();render()"> 📏 مسطرة تركيز سطر في الدرس (تتبع إصبعك/المؤشر، وتتحرك بأزرار ↑ ↓)</label>
   <label>ارتفاع المسطرة<select onchange="S.focusSize=+this.value;save();render()"><option value="1" ${S.focusSize===1?'selected':''}>سطر واحد</option><option value="2" ${S.focusSize===2?'selected':''}>سطران</option></select></label></p>
-  <p class="mut"><small>إصدار سُلَّم v10 · بياناتك على هذا الجهاز (مفتاح sullam10)، ونسخ v9 وما قبلها باقية للرجوع.</small></p>
+  <p class="mut"><small>إصدار سُلَّم v11 · بياناتك على هذا الجهاز (مفتاح sullam11)، ونسخ v10 وما قبلها باقية للرجوع.</small></p>
   <p><label><input type="checkbox" ${S.rm?'checked':''} onchange="S.rm=this.checked;save();render()"> تقليل الحركة والأنيميشن</label></p>
   <p><label>هدف XP اليومي<br><input type="number" min="10" max="500" step="10" value="${S.dailyGoal}"
     onchange="S.dailyGoal=Math.max(10,+this.value||50);save();render()"></label></p>
@@ -1155,8 +1155,11 @@ function teacherSalary(ac,teacherId,month){const t=ac.teachers.find(x=>x.id===te
   return{teacher:t,count:list.length,amount,currency:t.currency||'EGP',
     egp:convertCur(amount,t.currency||'EGP','EGP',ac.rates)}}
 function fillTemplate(tpl,vars){return String(tpl||'').replace(/\{(\w+)\}/g,(m,k)=>vars[k]!=null?vars[k]:m)}
+function isDemoPhone(phone){const p=String(phone||'').replace(/[^\d]/g,'');
+  return !p||/^0+$/.test(p)||/^0100+$/.test(p)||/^(\d)\1{6,}$/.test(p)}
 function waLink(phone,text){const p=String(phone||'').replace(/[^\d]/g,'');
-  return p?'https://wa.me/'+p+'?text='+encodeURIComponent(text||''):'#'}
+  if(isDemoPhone(p))return '#'; /* أرقام تجريبية مستحيلة: لا واتساب ولا اتصال أبدًا */
+  return 'https://wa.me/'+p+'?text='+encodeURIComponent(text||'')}
 
 let acTab='dash',acUnlocked=false,acMsg='',curModal=false,ratesMsg='',parentStudent='',msgStudent='',msgKind='welcomeTrial',acStudentsLimit=50;
 let acSeq=0;function acId(p){return p+Date.now().toString(36)+'_'+(++acSeq).toString(36)+Math.floor(Math.random()*46656).toString(36)}
@@ -1176,9 +1179,9 @@ function academyView(){const ac=ensureAcademy();
   else if(acTab==='parent')body=acParent(ac);else if(acTab==='messages')body=acMessages(ac);
   else if(acTab==='currency')body=acCurrency(ac);else body=acSettings(ac);
   return head()+`<h2>إدارة الحصص والاشتراكات</h2>
-  <p class="mut">كل البيانات على هذا الجهاز دون إنترنت (v10). لا تسجيل فيديو ولا رسائل تلقائية — الرسائل والروابط ترسلها بنفسك.</p>
+  <p class="mut">كل البيانات على هذا الجهاز دون إنترنت (v11). لا تسجيل فيديو ولا رسائل تلقائية — الرسائل والروابط ترسلها بنفسك.</p>
   <div class="row no-print" role="tablist">${tabs.map(([v,l])=>`<button class="btn ${acTab===v?'':'alt'} small" role="tab" aria-selected="${acTab===v}" onclick="acTab='${v}';render()">${l}</button>`).join('')}</div>
-  ${acMsg?'<p class="oklist">'+esc(acMsg)+'</p>':''}${body}${curModal?currencyModal(ac):''}`}
+  ${acMsg?'<p class="oklist">'+esc(acMsg)+'</p>':''}${trialCenterBanner(ac)}${body}${curModal?currencyModal(ac):''}`}
 function acDash(ac){const st=academyStats(ac),alerts=academyAlerts(ac),month=todayKey().slice(0,7);
   const salaries=ac.teachers.map(t=>teacherSalary(ac,t.id,month));
   const totalEgp=salaries.reduce((a,s)=>a+(s.egp||0),0);
@@ -1187,7 +1190,7 @@ function acDash(ac){const st=academyStats(ac),alerts=academyAlerts(ac),month=tod
    <div class="block mind"><b>${st.teachers} معلم</b><br><span class="mut">${st.done} حصة منفذة · ${st.trial} تجريبية</span></div>
    <div class="block example"><b>حضور ${st.att} · غياب ${st.abs}</b><br><span class="mut">تأجيل ${st.post}</span></div>
    <div class="block summary"><b>رواتب ${month}</b><br><span class="mut">${fmtMoney(Math.round(totalEgp*100)/100,'EGP')} (بالأسعار المدخلة)</span></div></div>
-   ${alerts.length?'<h3>تنبيهات</h3>'+alerts.map(a=>`<div class="task"><span>${esc(a.text)}</span><button class="btn alt small" onclick="acTab='messages';msgStudent='${jsEsc(a.student.id)}';msgKind='${a.type==='low'?'renewal':'terms'}';render()">رسالة جاهزة</button></div>`).join(''):'<p class="mut">لا تنبيهات اشتراك الآن.</p>'}
+   ${earlyWarningCard(ac)}${arrearsCard(ac)}
    <p class="mut">🧭 قائمة الانتظار: <b>${ac.waitlist.length}</b> · إجازات قادمة: <b>${ac.holidays.filter(h=>h.date>=todayKey()).length}</b>${isHoliday(ac,todayKey())?' · <b>اليوم إجازة: '+esc(isHoliday(ac,todayKey()).label)+'</b>':''} <button class="btn alt small" onclick="acTab='organize';render()">التنظيم</button></p>
    <h3>حصص اليوم (${todayKey()})</h3>
    ${st.today.length?st.today.map(x=>`<div class="task"><span>${esc(x.time||'')} · ${esc(studentName(ac,x.studentId))} مع ${esc(teacherName(ac,x.teacherId))}</span>${statusPill(x.status)}</div>`).join(''):'<p class="mut">لا حصص مسجلة اليوم — جدول أول حصة من تبويب «الجدول» وهتظهر هنا.</p>'}
@@ -1210,13 +1213,16 @@ function acStudents(ac){return `<section class="card"><h3>إضافة طالب</h
   <label>ملاحظات تقدم عامة (اختياري)<input id="st_notes" placeholder="نقاط القوة أو التركيز القادم"></label></div>
   <p class="mut"><small>خصم الإخوة الحالي ${ac.siblingDiscountPct}% للطالب الثاني فأكثر في العائلة نفسها (يُعدّل من تبويب التنظيم). لو سعة المعلم ممتلئة يدخل الطالب قائمة الانتظار بدل الرفض.</small></p>
   <button class="btn" onclick="addStudent()">➕ إضافة الطالب</button></section>
+  ${studentImportCard(ac)}
   <section class="card"><h3>تسجيل دفعة اشتراك (جزئية أو كاملة)</h3>
   ${ac.students.length?`<div class="grid">
   <label>الطالب<select id="pay_student">${ac.students.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select></label>
   <label>المبلغ المدفوع<input id="pay_amt" type="number" min="1" step="any" placeholder="0"></label>
   <label>الوسيلة<select id="pay_method">${PAY_METHODS.map(m=>`<option value="${m.id}">${m.label}</option>`).join('')}</select></label>
   <label>ملاحظة<input id="pay_note" placeholder="دفعة أولى / تجديد"></label></div>
-  <button class="btn blue" onclick="submitPayment()">💳 حفظ الدفعة</button>`:'<p class="mut">أضف طالبًا أولًا لتسجيل دفعات.</p>'}</section>
+  <button class="btn blue" onclick="submitPayment()">💳 حفظ الدفعة وإصدار إيصال</button>`:'<p class="mut">أضف طالبًا أولًا لتسجيل دفعات.</p>'}
+  ${receiptCard(ac)}</section>
+  ${arrearsCard(ac)}
   <section class="card"><h3>الطلاب (${ac.students.length})</h3>
   ${ac.students.length?(()=>{const usedMap={};ac.sessions.forEach(x=>{if(sessionConsumed(x))usedMap[x.studentId]=(usedMap[x.studentId]||0)+1});
     return ac.students.slice(0,acStudentsLimit).map(s=>{const used=usedMap[s.id]||0,rem=Math.max(0,(+s.totalSessions||0)-used);
@@ -1267,8 +1273,11 @@ function acTeachers(ac){const month=todayKey().slice(0,7);
     return `<div class="task"><span><b>${esc(t.name)}</b> · ${esc(t.subject||'')} · ${esc(t.phone||'')}<br>
     <span class="mut">طلابه: ${teacherLoad(ac,t.id)}${+t.maxStudents>0?' / '+t.maxStudents+(teacherCapacityFull(ac,t.id)?' (ممتلئ — الجدد لقائمة الانتظار)':''):''} · منفذ هذا الشهر: ${sal.count} حصة · الراتب ${fmtMoney(sal.amount,sal.currency)}${sal.currency!=='EGP'?' ≈ '+fmtMoney(sal.egp,'EGP'):''}</span>
     ${busy.length?'<br><span class="mut">مواعيد مشغولة قادمة: '+busy.map(x=>fmtDateAr(x.date)+' '+esc(x.time||'')).join(' · ')+'</span>':''}</span>
-    <button class="btn alt small" onclick="if(confirm('حذف المعلم؟ حصصه تبقى في السجل.')){ensureAcademy().teachers=ensureAcademy().teachers.filter(x=>x.id!=='${jsEsc(t.id)}');save();render()}">حذف</button></div>`}).join('')
-   :'<p class="mut">لا معلمين بعد — أضف أول معلم من النموذج أعلاه عشان تقدر تسند له طلاب وحصص.</p>'}</section>`}
+    <span><button class="btn small" onclick="copyTeacherLink('${jsEsc(t.id)}')">🔗 صفحة المعلم بلا حساب</button>
+    <button class="btn alt small" onclick="downloadTeacherHtml('${jsEsc(t.id)}')">⬇ صفحة HTML</button>
+    <button class="btn alt small" onclick="if(confirm('حذف المعلم؟ حصصه تبقى في السجل.')){ensureAcademy().teachers=ensureAcademy().teachers.filter(x=>x.id!=='${jsEsc(t.id)}');save();render()}">حذف</button></span></div>`}).join('')
+   :'<p class="mut">لا معلمين بعد — أضف أول معلم من النموذج أعلاه عشان تقدر تسند له طلاب وحصص.</p>'}
+  <p class="mut"><small>صفحة المعلم: رابط محلي بلا حساب يعرض للمعلم حصصه القادمة وحملته فقط (بلا أرقام أولياء أمور وبلا مبالغ) — لقطة داخل الرابط، أنشئ رابطًا جديدًا بعد تحديث الجدول.</small></p></section>`}
 function addTeacher(){const ac=ensureAcademy(),v=id=>($(id)||{}).value||'';
   const name=v('tc_name').trim();if(!name){acMsg='اكتب اسم المعلم أولًا';render();return}
   ac.teachers.push({id:acId('t'),name,phone:v('tc_phone').trim(),subject:v('tc_subject').trim(),
@@ -1895,6 +1904,7 @@ function acSettings(ac){return `<section class="card"><h3>إعدادات إدا�
   <label>${ac.pin?'رقم سري جديد':'تعيين رقم سري للإدارة'}<input id="newpin" type="password" inputmode="numeric" autocomplete="new-password"></label>
   <div class="row"><button class="btn" onclick="setAcademyPin()">حفظ الرقم السري</button>
   ${ac.pin?'<button class="btn alt" onclick="ensureAcademy().pin=\'\';acMsg=\'أُلغي الرقم السري\';save();render()">إلغاء الرقم السري</button><button class="btn alt" onclick="acUnlocked=false;render()">🔒 قفل الآن</button>':''}</div>
+  ${trialCenterCard(ac)}
   <h3>نسخة احتياطية لبيانات الحصص</h3>
   <div class="row"><button class="btn alt" onclick="download('sullam-sessions.json',JSON.stringify(academyForExport(),null,2))">⬇ تصدير بيانات الحصص</button>
   <label class="btn alt" style="cursor:pointer">⬆ استيراد<input type="file" accept=".json,application/json" style="display:none" onchange="importAcademy(this)"></label></div>
@@ -1902,7 +1912,7 @@ function acSettings(ac){return `<section class="card"><h3>إعدادات إدا�
   <div class="row"><button class="btn alt small" onclick="exportAcademyCsv('students')">⬇ CSV الطلاب</button>
   <button class="btn alt small" onclick="exportAcademyCsv('attendance')">⬇ CSV الحضور</button>
   <button class="btn alt small" onclick="exportAcademyCsv('payments')">⬇ CSV المدفوعات</button></div>
-  <p class="mut"><small>التصدير يشمل الطلاب والمعلمين والحصص والحضور والإجازات وقائمة الانتظار والمدفوعات والأسعار والقوالب (الرقم السري لا يُصدَّر أبدًا — يبقى على هذا الجهاز، وعلى جهاز جديد تعيّنه من جديد). احفظ الملف في مكان آمن لأنه فيه بيانات طلاب. إصدار سُلَّم v10.</small></p></section>`}
+  <p class="mut"><small>التصدير يشمل الطلاب والمعلمين والحصص والحضور والإجازات وقائمة الانتظار والمدفوعات والأسعار والقوالب (الرقم السري لا يُصدَّر أبدًا — يبقى على هذا الجهاز، وعلى جهاز جديد تعيّنه من جديد). احفظ الملف في مكان آمن لأنه فيه بيانات طلاب. إصدار سُلَّم v11.</small></p></section>`}
 function importAcademy(input){const f=input.files&&input.files[0];if(!f)return;
   const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(String(r.result||''));
     const v=validateAcademyImport(d);if(!v.ok)throw new Error(v.error);
@@ -1934,8 +1944,8 @@ function studentBalance(ac,st){
   return{total,paid,remaining,totals,payments:list}}
 function submitPayment(){const ac=ensureAcademy(),v=id=>($(id)||{}).value||'';
   const r=recordPayment(ac,{studentId:v('pay_student'),amount:v('pay_amt'),method:v('pay_method'),note:v('pay_note')});
-  acMsg=r.ok?('سُجلت دفعة '+fmtMoney(r.payment.amount,'')+' بنجاح'):r.error;
-  if(r.ok)save();render()}
+  acMsg=r.ok?('سُجلت دفعة '+fmtMoney(r.payment.amount,'')+' بنجاح — الإيصال جاهز أسفل نموذج الدفعة'):r.error;
+  if(r.ok){lastReceiptId=r.payment.id;save()}render()}
 function updateStudentNote(ac,studentId,note){
   const st=(ac.students||[]).find(x=>x.id===studentId);if(!st)return false;
   st.notes=String(note||'').trim().slice(0,1000);return true}
@@ -1979,7 +1989,7 @@ function toCsv(rows,headers){
   const body=(rows||[]).map(r=>headers.map(h=>csvCell(typeof h.get==='function'?h.get(r):r[h.key])).join(','));
   return '\uFEFF'+[head,...body].join('\r\n')}
 function exportAcademyCsv(kind){const ac=ensureAcademy(),d=todayKey();
-  if(kind==='students')download('sullam-students-'+d+'.csv',toCsv(ac.students,[
+  if(kind==='students')download('sullam-students-'+d+'.csv',toCsv(ac.students.filter(x=>!x.demo),[
     {label:'الاسم',key:'name'},{label:'المادة',key:'subject'},{label:'ولي الأمر',key:'parentName'},
     {label:'المتبقي حصص',get:s=>studentRemaining(ac,s)},{label:'الإجمالي المالي',get:s=>studentBalance(ac,s).total},
     {label:'المدفوع',get:s=>studentBalance(ac,s).paid},{label:'المتبقي المالي',get:s=>studentBalance(ac,s).remaining},
@@ -1987,15 +1997,372 @@ function exportAcademyCsv(kind){const ac=ensureAcademy(),d=todayKey();
   else if(kind==='attendance')download('sullam-attendance-'+d+'.csv',toCsv(ac.attendance,[
     {label:'التاريخ',key:'date'},{label:'الوقت',key:'time'},{label:'الطالب',get:a=>studentName(ac,a.studentId)},
     {label:'الحالة',key:'status'},{label:'الطريقة',key:'source'}]),'text/csv;charset=utf-8');
-  else if(kind==='payments')download('sullam-payments-'+d+'.csv',toCsv(ac.payments||[],[
+  else if(kind==='payments')download('sullam-payments-'+d+'.csv',toCsv((ac.payments||[]).filter(x=>!x.demo),[
     {label:'التاريخ',key:'date'},{label:'الطالب',get:p=>studentName(ac,p.studentId)},
     {label:'المبلغ',key:'amount'},{label:'الوسيلة',key:'method'},{label:'ملاحظة',key:'note'}]),'text/csv;charset=utf-8')}
 
+/* ---------- v11: إنذار مبكر بإجراء واحد + متأخرات الأقدم أولًا وإيصال ----------
+   تعليم عام لكل الطلاب فقط — لا ميزات تحفيظ/حلقات (تطبيق مستقل). كل شيء محلي مجاني. */
+let lastReceiptId='';
+function daysBetween(a,b){const x=Date.parse(String(a||'').slice(0,10)),y=Date.parse(String(b||'').slice(0,10));
+  return isNaN(x)||isNaN(y)?0:Math.round((y-x)/864e5)}
+function earlyWarnings(ac,today){today=today||todayKey();const out=[];
+  (ac.students||[]).filter(s=>s.status==='active'||s.status==='trial').forEach(s=>{
+    const rem=studentRemaining(ac,s),bal=studentBalance(ac,s);
+    if(s.status==='active'&&rem<=0)out.push({type:'exhausted',student:s,remaining:rem,amount:bal.remaining,
+      text:s.name+': انتهت حصص الاشتراك'+(bal.remaining>0?' ومتبقٍ '+fmtMoney(bal.remaining,s.currency):'')+' — تجديد الآن قبل ما تقف الحصص'});
+    else if(s.status==='active'&&rem<=2)out.push({type:'low',student:s,remaining:rem,amount:bal.remaining,
+      text:s.name+': تبقّى '+rem+' حصة فقط — ذكّر ولي الأمر بالتجديد بدري'});
+    if(s.status==='trial'&&daysBetween(s.created,today)>=7)out.push({type:'staleTrial',student:s,remaining:rem,amount:bal.remaining,
+      text:s.name+': في التجريبي من '+daysBetween(s.created,today)+' يوم ولم يحسم — متابعة واحدة تحسمه'});
+    const past=ac.sessions.filter(x=>x.studentId===s.id&&(x.status==='attended'||x.status==='absent'))
+      .sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||'')));
+    if(past.length>=2&&past[0].status==='absent'&&past[1].status==='absent')
+      out.push({type:'absent2',student:s,remaining:rem,amount:bal.remaining,
+        text:s.name+': غاب آخر حصتين على التوالي — اطمئن على ولي الأمر قبل ما ينسحب'});
+  });
+  const rank={exhausted:0,absent2:1,low:2,staleTrial:3};
+  return out.sort((a,b)=>rank[a.type]-rank[b.type])}
+function earlyWarningMessage(ac,w){const s=w.student;
+  if(w.type==='low')return fillTemplate(ac.templates.lowSessions,{student:s.name,remaining:w.remaining,sessions:s.totalSessions,brand:S.brand.name});
+  if(w.type==='staleTrial')return fillTemplate(ac.templates.terms,{student:s.name,teacher:teacherName(ac,s.teacherId),brand:S.brand.name,
+    sessions:s.totalSessions,price:s.pricePerSession,currency:s.currency,total:(+s.totalSessions||0)*(+s.pricePerSession||0)});
+  if(w.type==='absent2')return 'أهلًا ولي أمر '+s.name+'، لاحظنا غيابه آخر حصتين وحبينا نطمئن عليه. لو الموعد مش مناسب نقدر نرتّب موعدًا بديلًا — ردّوا علينا بما يناسبكم. ('+S.brand.name+')';
+  return fillTemplate(ac.templates.renewal,{student:s.name,remaining:0,sessions:s.totalSessions,brand:S.brand.name})
+    +(w.amount>0?'\nالمتبقي من الاشتراك السابق: '+fmtMoney(w.amount,s.currency):'')}
+function earlyWarningAction(studentId,type){const ac=ensureAcademy();
+  const w=earlyWarnings(ac).find(x=>x.student.id===studentId&&x.type===type);
+  if(!w)return;const s=w.student,text=earlyWarningMessage(ac,w);
+  if(s.demo||isDemoPhone(s.parentPhone)){toast('بيانات تجريبية — لا إرسال لأرقام تجريبية. الرسالة جاهزة في تبويب الرسائل للمعاينة.','warn');
+    acTab='messages';msgStudent=s.id;msgKind=type==='low'?'lowSessions':type==='staleTrial'?'terms':'renewal';render();return}
+  const url=waLink(s.parentPhone,text);
+  if(url==='#'){acTab='messages';msgStudent=s.id;render();toast('لا رقم واتساب صحيح لولي الأمر — الرسالة جاهزة للنسخ','warn');return}
+  window.open(url,'_blank','noopener');toast('فُتح واتساب برسالة جاهزة — راجعها واضغط إرسال بنفسك')}
+function earlyWarningCard(ac){const list=earlyWarnings(ac);
+  return '<h3>⚠ إنذار مبكر — إجراء واحد لكل تنبيه</h3>'+(list.length?list.slice(0,12).map(w=>
+    '<div class="task"><span>'+esc(w.text)+(w.student.demo?' <span class="pill gold">تجريبي</span>':'')+'</span>'
+    +'<button class="btn small" onclick="earlyWarningAction(\''+jsEsc(w.student.id)+'\',\''+w.type+'\')">💬 رسالة واتساب جاهزة</button></div>').join('')
+    +(list.length>12?'<p class="mut">و'+(list.length-12)+' تنبيه آخر — عالج الأهم أولًا.</p>':'')
+    :'<p class="mut">لا إنذارات الآن: لا حصص على وشك الانتهاء، ولا تجريبي معلّق، ولا غياب متكرر.</p>')}
+/* المتأخرات: الأقدم أولًا — الأقدم = تاريخ تسجيل الطالب (بداية الالتزام)، ثم الأكبر مبلغًا */
+function arrearsList(ac,today){today=today||todayKey();
+  return (ac.students||[]).filter(s=>s.status!=='stopped')
+    .map(s=>{const bal=studentBalance(ac,s);
+      return{student:s,amount:bal.remaining,paid:bal.paid,total:bal.total,
+        since:s.created||'',days:Math.max(0,daysBetween(s.created,today)),remaining:studentRemaining(ac,s)}})
+    .filter(x=>x.amount>0)
+    .sort((a,b)=>(a.since||'9999').localeCompare(b.since||'9999')||b.amount-a.amount)}
+function arrearsCard(ac){const list=arrearsList(ac);
+  if(!list.length)return '<h3>💰 المتأخرات</h3><p class="mut">لا متأخرات مالية الآن — كل الاشتراكات مسددة.</p>';
+  const total=list.reduce((a,x)=>a+x.amount,0);
+  return '<h3>💰 المتأخرات — الأقدم أولًا ('+list.length+' طالب · إجمالي '+fmtMoney(Math.round(total*100)/100,'')+')</h3>'
+    +list.slice(0,15).map((x,i)=>'<div class="task"><span><b>'+(i+1)+'. '+esc(x.student.name)+'</b>'
+      +(x.student.demo?' <span class="pill gold">تجريبي</span>':'')
+      +'<br><span class="mut">متبقٍ <b>'+fmtMoney(x.amount,x.student.currency)+'</b> من '+fmtMoney(x.total,x.student.currency)
+      +' · مدفوع '+fmtMoney(x.paid,x.student.currency)+' · منذ '+fmtDateAr(x.since)+' ('+x.days+' يوم) · حصص متبقية '+x.remaining+'</span></span>'
+      +'<button class="btn alt small" onclick="acTab=\'students\';render();setTimeout(()=>{const el=document.getElementById(\'pay_student\');if(el){el.value=\''+jsEsc(x.student.id)+'\';el.focus()}},50)">سجّل دفعة</button></div>').join('')
+    +(list.length>15?'<p class="mut">و'+(list.length-15)+' طالب آخر بمتأخرات أحدث.</p>':'')}
+/* إيصال دفعة: بيانات + نص + HTML قابل للطباعة (CSP مثل تقرير ولي الأمر) */
+const PAY_LABEL=id=>(PAY_METHODS.find(m=>m.id===id)||{}).label||id;
+function receiptData(ac,payment,brand){const s=(ac.students||[]).find(x=>x.id===payment.studentId);
+  if(!s)return null;const bal=studentBalance(ac,s);
+  return{brand:(brand&&brand.name)||'سُلَّم',student:s.name,subject:s.subject||'',teacher:teacherName(ac,s.teacherId),
+    amount:+payment.amount||0,currency:s.currency||'EGP',method:PAY_LABEL(payment.method),
+    date:payment.date||todayKey(),note:payment.note||'',paid:bal.paid,remaining:bal.remaining,total:bal.total,
+    sessionsLeft:studentRemaining(ac,s),receiptNo:'SLM-'+String(payment.id||'').slice(-8).toUpperCase()}}
+function receiptText(d){return 'إيصال استلام — '+d.brand+'\nرقم الإيصال: '+d.receiptNo+' · التاريخ: '+d.date
+  +'\nاستلمنا من ولي أمر الطالب: '+d.student+(d.subject?' ('+d.subject+')':'')
+  +'\nالمبلغ: '+fmtMoney(d.amount,d.currency)+' · الوسيلة: '+d.method
+  +(d.note?'\nملاحظة: '+d.note:'')
+  +'\nإجمالي الاشتراك: '+fmtMoney(d.total,d.currency)+' · المدفوع حتى الآن: '+fmtMoney(d.paid,d.currency)
+  +' · المتبقي: '+fmtMoney(d.remaining,d.currency)+'\nالحصص المتبقية: '+d.sessionsLeft+'\nشكرًا لثقتكم 🌿'}
+function receiptHtml(d){return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
+  +'<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'">'
+  +'<meta name="viewport" content="width=device-width,initial-scale=1"><title>إيصال '+esc(d.receiptNo)+' — '+esc(d.brand)+'</title>'
+  +'<style>body{font-family:system-ui,Tahoma,Arial,sans-serif;background:#f4f2fb;color:#1d1838;margin:0;padding:18px;line-height:1.8}'
+  +'.card{max-width:560px;margin:auto;background:#fff;border:2px solid #5b21b6;border-radius:22px;padding:22px}'
+  +'.big{font-size:34px;font-weight:900;color:#5b21b6}.mut{color:#4f4870}.row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #c9bff0;padding:8px 0}'
+  +'@media print{body{background:#fff}.card{border-color:#000}}</style></head><body><section class="card">'
+  +'<p class="mut">'+esc(d.brand)+' · إيصال استلام دفعة اشتراك</p><div class="big">'+fmtMoney(d.amount,d.currency)+'</div>'
+  +'<div class="row"><span>الطالب</span><b>'+esc(d.student)+(d.subject?' — '+esc(d.subject):'')+'</b></div>'
+  +'<div class="row"><span>المعلم</span><b>'+esc(d.teacher)+'</b></div>'
+  +'<div class="row"><span>التاريخ</span><b>'+fmtDateAr(d.date)+'</b></div>'
+  +'<div class="row"><span>وسيلة الدفع</span><b>'+esc(d.method)+'</b></div>'
+  +(d.note?'<div class="row"><span>ملاحظة</span><b>'+esc(d.note)+'</b></div>':'')
+  +'<div class="row"><span>إجمالي الاشتراك</span><b>'+fmtMoney(d.total,d.currency)+'</b></div>'
+  +'<div class="row"><span>المدفوع حتى الآن</span><b>'+fmtMoney(d.paid,d.currency)+'</b></div>'
+  +'<div class="row"><span>المتبقي</span><b>'+fmtMoney(d.remaining,d.currency)+'</b></div>'
+  +'<div class="row"><span>الحصص المتبقية</span><b>'+d.sessionsLeft+'</b></div>'
+  +'<p class="mut"><small>رقم الإيصال '+esc(d.receiptNo)+' · إيصال محلي من '+esc(d.brand)+' — شكرًا لثقتكم 🌿</small></p>'
+  +'</section></body></html>'}
+function currentReceipt(ac){const p=(ac.payments||[]).find(x=>x.id===lastReceiptId)
+  ||(ac.payments||[])[(ac.payments||[]).length-1];
+  return p?{payment:p,data:receiptData(ac,p,S.brand)}:null}
+function receiptCard(ac){const r=currentReceipt(ac);if(!r||!r.data)return '';
+  const d=r.data,s=ac.students.find(x=>x.id===r.payment.studentId);
+  const wa=s&&!s.demo?waLink(s.parentPhone,receiptText(d)):'#';
+  return '<div class="block example"><b>🧾 إيصال '+esc(d.receiptNo)+'</b> — '+esc(d.student)
+    +' · '+fmtMoney(d.amount,d.currency)+' ('+esc(d.method)+') · المتبقي '+fmtMoney(d.remaining,d.currency)
+    +' · حصص متبقية '+d.sessionsLeft
+    +'<div class="row no-print" style="margin-top:8px">'
+    +'<button class="btn small" onclick="downloadReceipt()">⬇ إيصال HTML للطباعة</button>'
+    +'<button class="btn alt small" onclick="copyReceipt()">📋 نسخ نص الإيصال</button>'
+    +(wa!=='#'?'<a class="btn blue small" style="text-decoration:none" target="_blank" rel="noopener noreferrer" href="'+wa+'">💬 واتساب لولي الأمر</a>'
+      :'<span class="mut"><small>لا واتساب: رقم تجريبي أو غير صحيح</small></span>')
+    +'</div></div>'}
+function downloadReceipt(){const r=currentReceipt(ensureAcademy());if(!r)return;
+  download('receipt-'+r.data.receiptNo+'.html',receiptHtml(r.data),'text/html;charset=utf-8')}
+function copyReceipt(){const r=currentReceipt(ensureAcademy());if(!r)return;
+  if(navigator.clipboard)navigator.clipboard.writeText(receiptText(r.data)).then(()=>toast('نُسخ نص الإيصال'));
+  else prompt('انسخ نص الإيصال:',receiptText(r.data))}
+
+/* ---------- v11: استيراد طلاب CSV/Excel آمن بلا تكرار ---------- */
+let pendingStudentImport=null;
+function parseCsvText(text){let t=String(text||'').replace(/^\uFEFF/,'');
+  if(t.length>2e6)throw new Error('الملف كبير جدًا (الحد 2MB) — قسّمه أو احذف الأعمدة الزائدة');
+  const firstLine=t.split(/\r?\n/)[0]||'';
+  const delim=[';',',','\t'].sort((a,b)=>firstLine.split(b).length-firstLine.split(a).length)[0];
+  const rows=[];let row=[],cell='',inQ=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(inQ){if(c==='"'){if(t[i+1]==='"'){cell+='"';i++}else inQ=false}else cell+=c}
+    else if(c==='"'&&cell==='')inQ=true;
+    else if(c===delim){row.push(cell);cell=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(cell);cell='';
+      if(row.some(x=>String(x).trim()!==''))rows.push(row);row=[]}
+    else cell+=c;
+    if(cell.length>2000)throw new Error('خلية طويلة جدًا في الملف — راجع الملف قبل الاستيراد')}
+  row.push(cell);if(row.some(x=>String(x).trim()!==''))rows.push(row);
+  if(rows.length>1001)throw new Error('صفوف كثيرة جدًا (الحد 1000 طالب في المرة)');
+  return rows}
+const IMPORT_HEADERS={name:['الاسم','اسم الطالب','الطالب','name','student','student name'],
+  parentName:['ولي الأمر','اسم ولي الأمر','parent','parent name'],
+  parentPhone:['الهاتف','رقم الهاتف','رقم ولي الأمر','واتساب','رقم الواتساب','phone','whatsapp','mobile'],
+  subject:['المادة','subject'],teacher:['المعلم','المدرس','teacher'],
+  totalSessions:['الحصص','عدد الحصص','حصص الباقة','sessions','total sessions'],
+  pricePerSession:['سعر الحصة','السعر','price','price per session'],
+  currency:['العملة','currency'],status:['الحالة','status'],
+  notes:['ملاحظات','ملاحظة','notes','note'],familyCode:['كود العائلة','family','family code']};
+function _hdrKey(h){const n=normAr(String(h||'').replace(/[\u064B-\u0652]/g,''));
+  for(const k of Object.keys(IMPORT_HEADERS))if(IMPORT_HEADERS[k].some(x=>normAr(x)===n))return k;
+  return null}
+function _cleanCell(v){let s=String(v==null?'':v).trim().slice(0,300);
+  if(/^[=+\-@]/.test(s))s=s.replace(/^[=+\-@\s]+/,''); /* لا صيغ Excel داخل البيانات */
+  return s}
+function studentImportKey(name,phone,subject){const ph=String(phone||'').replace(/[^\d]/g,'');
+  return normAr(name)+'|'+(ph.length>=7?ph:normAr(subject||''))}
+function mapStudentImport(rows,ac){const out={students:[],duplicates:[],errors:[]};
+  if(!rows||!rows.length){out.errors.push('الملف فارغ');return out}
+  const head=rows[0].map(_hdrKey);
+  if(!head.includes('name')){out.errors.push('لم نجد عمود «الاسم» في أول صف — نزّل القالب ورتّب الأعمدة مثله');return out}
+  const seen=new Set((ac.students||[]).map(s=>studentImportKey(s.name,s.parentPhone,s.subject)));
+  rows.slice(1).forEach((r,i)=>{const line=i+2,rec={};
+    head.forEach((k,j)=>{if(k&&rec[k]==null)rec[k]=_cleanCell(r[j])});
+    const name=(rec.name||'').trim();
+    if(!name){out.errors.push('صف '+line+': بلا اسم — تُرك');return}
+    if(/مثال|example/i.test(name)){out.errors.push('صف '+line+': صف مثال — تُرك');return}
+    const phone=String(rec.parentPhone||'').replace(/[^\d+]/g,'');
+    if(phone&&phone.replace(/[^\d]/g,'').length<7){out.errors.push('صف '+line+' ('+name+'): رقم هاتف قصير — تُرك الصف');return}
+    const key=studentImportKey(name,phone,rec.subject);
+    if(seen.has(key)){out.duplicates.push(name);return}
+    seen.add(key);
+    const teacher=rec.teacher?(ac.teachers||[]).find(t=>normAr(t.name)===normAr(rec.teacher)):null;
+    const cur=String(rec.currency||'EGP').toUpperCase();
+    const stMap={'تجريبي':'trial','مستمر':'active','active':'active','trial':'trial','متوقف لفترة':'paused','paused':'paused','متوقف':'stopped','stopped':'stopped'};
+    out.students.push({name,parentName:rec.parentName||'',parentPhone:phone,subject:rec.subject||'',
+      teacherId:teacher?teacher.id:'',totalSessions:Math.max(1,Math.min(500,parseInt(rec.totalSessions,10)||8)),
+      pricePerSession:Math.max(0,Math.min(1e6,parseFloat(String(rec.pricePerSession||'').replace(/[^\d.]/g,''))||0)),
+      currency:CUR_NAMES[cur]?cur:'EGP',status:stMap[normAr(rec.status||'')]||'trial',
+      notes:rec.notes||'',familyCode:rec.familyCode||'',meetLink:''})});
+  return out}
+function applyStudentImport(ac,mapped){let added=0;
+  (mapped.students||[]).forEach(r=>{ac.students.push(Object.assign({id:acId('s'),converted:r.status==='active',created:todayKey()},r));added++});
+  return added}
+/* Excel .xlsx بلا مكتبة: فك ZIP محليًا + قراءة XML الورقة الأولى فقط.
+   .xls القديم غير مدعوم — الرسالة تقول احفظه CSV أو xlsx. */
+async function _inflateRaw(bytes){if(typeof DecompressionStream==='undefined')
+    throw new Error('متصفحك لا يفك ملفات Excel — احفظ الملف CSV من Excel واستورده');
+  const ds=new DecompressionStream('deflate-raw');
+  const buf=await new Response(new Blob([bytes]).stream().pipeThrough(ds)).arrayBuffer();
+  return new Uint8Array(buf)}
+async function unzipEntries(buf){const v=new DataView(buf),u8=new Uint8Array(buf),out={};
+  let i=0;while(i+30<=u8.length&&v.getUint32(i,true)===0x04034b50){
+    const method=v.getUint16(i+8,true),csize=v.getUint32(i+18,true);
+    const nlen=v.getUint16(i+26,true),elen=v.getUint16(i+28,true);
+    const name=new TextDecoder().decode(u8.slice(i+30,i+30+nlen));
+    const start=i+30+nlen+elen,data=u8.slice(start,start+csize);
+    if(csize>8e6)throw new Error('ملف Excel كبير جدًا من الداخل — قسّم الطلاب على ملفات أصغر');
+    if(name==='xl/sharedStrings.xml'||/^xl\/worksheets\/sheet\d+\.xml$/.test(name))
+      out[name]=method===0?data:method===8?await _inflateRaw(data):null;
+    i=start+csize}
+  return out}
+function _xmlText(s){return String(s||'').replace(/&lt;/g,'<').replace(/&gt;/g,'>')
+  .replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&#(\d+);/g,(m,n)=>String.fromCharCode(+n)).replace(/&amp;/g,'&')}
+function xlsxRowsFromEntries(entries){const dec=b=>b?new TextDecoder().decode(b):'';
+  const shared=[];const ss=dec(entries['xl/sharedStrings.xml']);
+  if(ss)ss.split(/<si[ >]/).slice(1).forEach(si=>{const parts=[...si.matchAll(/<t[^>]*>([^<]*)<\/t>/g)].map(m=>_xmlText(m[1]));
+    shared.push(parts.join(''))});
+  const sheetName=Object.keys(entries).filter(k=>/^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort()[0];
+  if(!sheetName||!entries[sheetName])throw new Error('لم نجد ورقة بيانات داخل ملف Excel — تأكد أنه ملف xlsx سليم');
+  const xml=dec(entries[sheetName]),rows=[];
+  xml.split(/<row[ >]/).slice(1).forEach(rw=>{const cells={};let max=-1;
+    for(const m of rw.matchAll(/<c r="([A-Z]+)\d+"([^>]*)>([\s\S]*?)<\/c>/g)){
+      let col=0;for(const ch of m[1])col=col*26+(ch.charCodeAt(0)-64);col--;
+      const attrs=m[2],inner=m[3];let val='';
+      const vm=inner.match(/<v>([^<]*)<\/v>/),tm=inner.match(/<t[^>]*>([^<]*)<\/t>/);
+      if(/t="s"/.test(attrs)&&vm)val=shared[parseInt(vm[1],10)]||'';
+      else if(tm)val=_xmlText(tm[1]);else if(vm)val=vm[1];
+      cells[col]=val;if(col>max)max=col}
+    const row=[];for(let j=0;j<=max;j++)row.push(cells[j]||'');
+    if(row.some(x=>String(x).trim()!==''))rows.push(row)});
+  if(rows.length>1001)throw new Error('صفوف كثيرة جدًا (الحد 1000 طالب في المرة)');
+  return rows}
+function studentImportCard(ac){let preview='';
+  if(pendingStudentImport){const m=pendingStudentImport;
+    preview='<div class="block mind"><b>معاينة قبل الحفظ — لم يُحفظ شيء بعد</b><br>'
+      +'جديد سيُضاف: <b>'+m.students.length+'</b> · مكرر سيُترك: <b>'+m.duplicates.length+'</b>'
+      +(m.duplicates.length?' ('+esc(m.duplicates.slice(0,6).join('، '))+(m.duplicates.length>6?'…':'')+')':'')
+      +' · أخطاء: <b>'+m.errors.length+'</b>'
+      +(m.errors.length?'<br><span class="mut">'+m.errors.slice(0,6).map(esc).join('<br>')+'</span>':'')
+      +(m.students.length?'<br><span class="mut">أول الجدد: '+esc(m.students.slice(0,6).map(x=>x.name).join('، '))+'</span>':'')
+      +'<div class="row" style="margin-top:8px"><button class="btn small" '+(m.students.length?'':'disabled')
+      +' onclick="confirmStudentImport()">✅ تأكيد إضافة '+m.students.length+' طالب</button>'
+      +'<button class="btn alt small" onclick="pendingStudentImport=null;render()">إلغاء</button></div></div>'}
+  return '<section class="card"><h3>⬆ استيراد طلاب من CSV / Excel</h3>'
+    +'<p class="mut">ملف واحد بدل إدخال طالب طالب. الأعمدة: الاسم (إلزامي)، ولي الأمر، رقم ولي الأمر، المادة، المعلم (بالاسم كما هو مسجل)، عدد الحصص، سعر الحصة، العملة، الحالة، ملاحظات. المكرر (نفس الاسم والرقم) يُترك تلقائيًا، وترى معاينة قبل أي حفظ. يدعم CSV وxlsx — ملف xls القديم احفظه CSV أولًا.</p>'
+    +'<div class="row"><label class="btn" style="cursor:pointer">اختر ملف CSV / Excel<input type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none" onchange="importStudentsFile(this)"></label>'
+    +'<button class="btn alt" onclick="downloadStudentTemplate()">⬇ قالب CSV جاهز</button></div>'+preview+'</section>'}
+function downloadStudentTemplate(){download('sullam-students-template.csv',
+  toCsv([],['الاسم','ولي الأمر','رقم ولي الأمر','المادة','المعلم','عدد الحصص','سعر الحصة','العملة','الحالة','ملاحظات'].map(label=>({label,key:''}))),
+  'text/csv;charset=utf-8');toast('نزّل القالب: املأ صفًا لكل طالب ثم استورده هنا')}
+async function importStudentsFile(input){const f=input.files&&input.files[0];if(!f)return;
+  try{if(f.size>2e6)throw new Error('الملف أكبر من 2MB — قسّمه');
+    let rows;
+    if(/\.xlsx$/i.test(f.name))rows=xlsxRowsFromEntries(await unzipEntries(await f.arrayBuffer()));
+    else if(/\.xls$/i.test(f.name))throw new Error('صيغة xls القديمة غير مدعومة — من Excel: حفظ باسم CSV أو xlsx ثم استورد');
+    else rows=parseCsvText(await f.text());
+    pendingStudentImport=mapStudentImport(rows,ensureAcademy());
+    acMsg='راجع معاينة الاستيراد أسفل نموذج إضافة الطالب قبل التأكيد.';
+  }catch(e){pendingStudentImport=null;acMsg='تعذّر الاستيراد: '+e.message}
+  render()}
+function confirmStudentImport(){if(!pendingStudentImport)return;
+  const n=applyStudentImport(ensureAcademy(),pendingStudentImport);
+  acMsg='استُورد '+n+' طالب جديد (المكرر تُرك كما هو). راجعهم في قائمة الطلاب أسفل.';
+  pendingStudentImport=null;save();render()}
+
+/* ---------- v11: مركز تجريبي قابل للحذف بضغطة (بيانات مستحيلة فقط) ---------- */
+function hasTrialCenter(ac){return (ac.students||[]).some(s=>s.demo)||(ac.teachers||[]).some(t=>t.demo)}
+function seedTrialCenter(ac,today){today=today||todayKey();
+  if(hasTrialCenter(ac))return{ok:false,error:'المركز التجريبي موجود بالفعل'};
+  const shift=n=>{const d=new Date(today+'T12:00:00');d.setDate(d.getDate()+n);return todayKey(d)};
+  const teacher={id:'demo_t1',demo:true,name:'معلم تجريبي',phone:'01000000000',subject:'رياضيات',
+    payPerSession:100,currency:'EGP',maxStudents:0};
+  ac.teachers.push(teacher);
+  const mk=(id,name,subject,status,total,price,created)=>({id,demo:true,name,parentName:'ولي أمر تجريبي',
+    parentPhone:'01000000000',subject,teacherId:teacher.id,totalSessions:total,pricePerSession:price,
+    currency:'EGP',status,meetLink:'',familyCode:'',notes:'بيانات تجريبية للتجربة فقط — تُحذف بضغطة',converted:status==='active',created});
+  const a=mk('demo_s1','طالب تجريبي ١','رياضيات','active',8,150,shift(-40));
+  const b=mk('demo_s2','طالب تجريبي ٢','لغة عربية','trial',8,120,shift(-10));
+  const c=mk('demo_s3','طالب تجريبي ٣','إنجليزي','active',4,100,shift(-25));
+  ac.students.push(a,b,c);
+  const ses=(id,st,date,status,lesson)=>({id,demo:true,studentId:st.id,teacherId:teacher.id,date,time:'17:00',
+    status,lesson,homework:status==='attended'?'تدريب قصير':'',rating:'',activity:'',notes:'',makeup:false,trial:st.status==='trial'});
+  ac.sessions.push(ses('demo_x1',a,shift(-14),'attended','جمع الكسور'),ses('demo_x2',a,shift(-7),'attended','طرح الكسور'),
+    ses('demo_x3',a,shift(-3),'absent',''),ses('demo_x4',a,shift(-1),'absent',''),
+    ses('demo_x5',a,shift(2),'scheduled','ضرب الكسور'),
+    ses('demo_x6',b,shift(-9),'attended','حصة تجريبية: قراءة'),
+    ses('demo_x7',c,shift(-6),'attended','محادثة'),ses('demo_x8',c,shift(-2),'attended','قواعد'),
+    ses('demo_x9',c,shift(1),'scheduled','استماع'));
+  ac.payments=ac.payments||[];
+  ac.payments.push({id:'demo_p1',demo:true,studentId:a.id,amount:600,method:'cash',date:shift(-38),note:'دفعة تجريبية جزئية'});
+  return{ok:true,students:3,teachers:1,sessions:9}}
+function deleteTrialCenter(ac){const demoStudents=new Set((ac.students||[]).filter(s=>s.demo).map(s=>s.id));
+  const demoTeachers=new Set((ac.teachers||[]).filter(t=>t.demo).map(t=>t.id));
+  const before={students:demoStudents.size,teachers:demoTeachers.size};
+  ac.students=ac.students.filter(s=>!s.demo);
+  ac.teachers=ac.teachers.filter(t=>!t.demo);
+  ac.sessions=ac.sessions.filter(x=>!x.demo&&!demoStudents.has(x.studentId)&&!demoTeachers.has(x.teacherId));
+  ac.attendance=(ac.attendance||[]).filter(x=>!demoStudents.has(x.studentId));
+  ac.payments=(ac.payments||[]).filter(x=>!x.demo&&!demoStudents.has(x.studentId));
+  ac.waitlist=(ac.waitlist||[]).filter(w=>!w.demo);
+  return before}
+function trialCenterBanner(ac){if(!hasTrialCenter(ac))return '';
+  return '<section class="card" style="border:2px dashed var(--gold)"><div class="row"><span><b>🧪 مركز تجريبي شغال</b><br>'
+    +'<span class="mut">طلاب ومعلم وحصص تجريبية بأرقام مستحيلة (01000000000) — جرّب الإنذار المبكر والمتأخرات والإيصال عليها، ولن تصل لأي شخص حقيقي.</span></span>'
+    +'<button class="btn blue" onclick="removeTrialCenter()">🗑 حذف المركز التجريبي بضغطة</button></div></section>'}
+function trialCenterCard(ac){return '<h3>🧪 مركز تجريبي للتجربة الآمنة</h3>'
+  +(hasTrialCenter(ac)?'<p class="mut">المركز التجريبي موجود الآن (شريط أصفر أعلى الصفحة لحذفه بضغطة). بياناته لا تدخل تصدير CSV.</p>'
+    :'<p class="mut">معلم و٣ طلاب وحصص ودفعة جزئية بأسماء «تجريبي» وأرقام مستحيلة، عشان تشوف الإنذار المبكر والمتأخرات والإيصال شغالين قبل إدخال طلاب حقيقيين. الحذف بضغطة واحدة ولا يمس بياناتك الحقيقية.</p>'
+     +'<button class="btn" onclick="createTrialCenter()">🧪 إنشاء المركز التجريبي</button>')}
+function createTrialCenter(){const r=seedTrialCenter(ensureAcademy());
+  acMsg=r.ok?'أُنشئ المركز التجريبي — شوف الإنذار المبكر والمتأخرات في لوحة المتابعة، واحذفه بضغطة من الشريط الأصفر.':r.error;
+  if(r.ok)save();render()}
+function removeTrialCenter(){const r=deleteTrialCenter(ensureAcademy());
+  acMsg='حُذف المركز التجريبي كله ('+r.students+' طالب تجريبي و'+r.teachers+' معلم تجريبي وحصصهم ودفعاتهم) — بياناتك الحقيقية كما هي.';
+  save();render()}
+
+/* ---------- v11: صفحة معلم محلية بلا حساب (لقطة داخل الرابط) ---------- */
+function teacherPageData(ac,t,brand,now){now=now||new Date();const today=todayKey(now),month=today.slice(0,7);
+  const mine=ac.sessions.filter(x=>x.teacherId===t.id);
+  const upcoming=mine.filter(x=>x.status==='scheduled'&&x.date>=today)
+    .sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))).slice(0,12)
+    .map(x=>({date:x.date,time:x.time||'',student:studentName(ac,x.studentId),
+      subject:(ac.students.find(s=>s.id===x.studentId)||{}).subject||t.subject||'',lesson:x.lesson||''}));
+  return{v:11,brand:(brand&&brand.name)||'سُلَّم',teacher:t.name,subject:t.subject||'',generated:today,
+    students:teacherLoad(ac,t.id),monthDone:mine.filter(x=>x.status==='attended'&&String(x.date||'').startsWith(month)).length,
+    upcoming}}
+function encodeTeacherPage(data){const body=Object.assign({},data);delete body.chk;
+  body.chk=parentChecksum(Object.assign({kind:'teacher'},body));return b64urlEncode(JSON.stringify(body))}
+function decodeTeacherPage(code){const raw=b64urlDecode(code);if(!raw)return null;
+  try{const d=JSON.parse(raw);
+    if(!d||d.v!==11||typeof d.teacher!=='string'||!d.teacher||d.teacher.length>160)return null;
+    if(!Array.isArray(d.upcoming)||d.upcoming.length>12||d.upcoming.some(x=>!x||typeof x!=='object'))return null;
+    if(d.chk!=null){const chk=d.chk,body=Object.assign({},d);delete body.chk;
+      if(parentChecksum(Object.assign({kind:'teacher'},body))!==chk)return null}
+    return d}catch(e){return null}}
+function teacherLinkFor(data,base){return String(base||'').split('#')[0]+'#teacher='+encodeTeacherPage(data)}
+function teacherPageCards(d){return '<div class="grid statgrid">'
+  +'<div class="block concept statcard"><b>'+d.students+' طالب</b><br><span class="mut">حملتك الحالية</span></div>'
+  +'<div class="block mind statcard"><b>'+d.monthDone+' حصة</b><br><span class="mut">منفذة هذا الشهر</span></div></div>'
+  +'<h3>حصصك القادمة</h3>'+(d.upcoming.length?d.upcoming.map(x=>'<div class="task"><span><b>'
+    +fmtDateAr(x.date)+' '+esc(x.time)+'</b> · '+esc(x.student)
+    +(x.subject?'<br><span class="mut">'+esc(x.subject)+(x.lesson?' · '+esc(x.lesson):'')+'</span>':'')
+    +'</span></div>').join(''):'<p class="mut">لا حصص مجدولة قادمة في هذه اللقطة — تواصل مع الإدارة للجدولة.</p>')}
+function teacherLinkView(){const d=teacherSnapshot;
+  if(!d)return '<section class="card"><h2>رابط صفحة معلم غير صالح</h2><p class="mut">الرابط ناقص أو تالف — اطلب من الإدارة رابطًا جديدًا. لا حاجة لحساب أو كلمة سر.</p></section>';
+  return '<section class="card parentreport"><p class="mut">'+esc(d.brand)+' · صفحة معلم · لقطة بتاريخ '+esc(d.generated)+'</p>'
+   +'<h2>👩‍🏫 '+esc(d.teacher)+'</h2><p class="mut">'+esc(d.subject||'')+'</p>'
+   +teacherPageCards(d)
+   +'<p class="mut"><small>صفحة محلية بلا حساب وبلا خادم: لقطة وقت إنشائها، بلا أرقام أولياء أمور وبلا مبالغ. من يملك الرابط يراها، فلا تشاركه علنًا — ولأحدث جدول اطلب رابطًا جديدًا من الإدارة.</small></p>'
+   +'<div class="row no-print"><button class="btn alt" onclick="window.print()">🖨 طباعة / حفظ PDF</button></div></section>'}
+function teacherPageHtml(d){return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
+  +'<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'">'
+  +'<meta name="viewport" content="width=device-width,initial-scale=1"><title>صفحة '+esc(d.teacher)+' — '+esc(d.brand)+'</title>'
+  +'<style>body{font-family:system-ui,Tahoma,Arial,sans-serif;background:#f4f2fb;color:#1d1838;margin:0;padding:18px;line-height:1.75}'
+  +'.card{max-width:640px;margin:auto;background:#fff;border:1px solid #c9bff0;border-radius:22px;padding:20px}'
+  +'.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.block{border-radius:16px;padding:14px;background:#ede9fe}'
+  +'.mind{background:#dbeafe}.mut{color:#4f4870}.task{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #c9bff0}'
+  +'@media print{body{background:#fff}.card{border:0}}</style></head><body><section class="card">'
+  +'<p class="mut">'+esc(d.brand)+' · صفحة معلم · '+esc(d.generated)+'</p><h1>'+esc(d.teacher)+'</h1>'
+  +'<p class="mut">'+esc(d.subject||'')+'</p>'+teacherPageCards(d)
+  +'<p class="mut"><small>لقطة محلية بلا حساب — لأحدث جدول اطلب صفحة جديدة من الإدارة.</small></p>'
+  +'</section></body></html>'}
+let teacherSnapshot=null;
+try{if(typeof location!=='undefined'&&/^#teacher=/.test(location.hash||'')){
+  teacherSnapshot=decodeTeacherPage(location.hash.slice(9));view='teacherlink'}}catch(e){}
+function copyTeacherLink(teacherId){const ac=ensureAcademy(),t=ac.teachers.find(x=>x.id===teacherId);if(!t)return;
+  const link=teacherLinkFor(teacherPageData(ac,t,S.brand),(typeof location!=='undefined'&&location.href)?location.href:'');
+  if(navigator.clipboard)navigator.clipboard.writeText(link).then(()=>toast('نُسخ رابط صفحة المعلم — ابعته له واتساب، يفتح بلا حساب'));
+  else prompt('انسخ رابط صفحة المعلم:',link)}
+function downloadTeacherHtml(teacherId){const ac=ensureAcademy(),t=ac.teachers.find(x=>x.id===teacherId);if(!t)return;
+  download('teacher-page-'+t.name.replace(/[^\p{L}\p{N}-]+/gu,'-')+'.html',
+    teacherPageHtml(teacherPageData(ac,t,S.brand)),'text/html;charset=utf-8')}
+
+
 function render(){applyPrefs();
-  const views={home,lessons,lesson,quiz,review,mixed:mixedView,exam:examView,report:reportView,cert:certView,profile,admin,academy:academyView,print:printView,triage:triageView,parentlink:parentLinkView,bank:questionBankView};
+  const views={home,lessons,lesson,quiz,review,mixed:mixedView,exam:examView,report:reportView,cert:certView,profile,admin,academy:academyView,print:printView,triage:triageView,parentlink:parentLinkView,teacherlink:teacherLinkView,bank:questionBankView};
   const off=(typeof navigator!=='undefined'&&navigator.onLine===false)?'<div class="offline-banner" role="status">أنت تعمل أوفلاين — كل دروسك وتقدمك محفوظ على هذا الجهاز</div>':'';
   $('app').innerHTML=off+((views[view]||home)());
-  if(view==='parentlink'){const n=$('nav');if(n){n.innerHTML='';if(n.style)n.style.display='none'}}else nav()}
+  if(view==='parentlink'||view==='teacherlink'){const n=$('nav');if(n){n.innerHTML='';if(n.style)n.style.display='none'}}else nav()}
 try{if(typeof window!=='undefined'&&window.addEventListener){window.addEventListener('online',render);window.addEventListener('offline',render)}}catch(e){}
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&curModal){curModal=false;render();return}
@@ -2017,4 +2384,4 @@ document.addEventListener('pointermove',e=>{if(!S.focusLine||view!=='lesson')ret
   const el=$('focusline');if(el)el.style.top=focusY+'px'});
 ensureAcademy();save();render();
 /* للاختبارات الآلية فقط */
-globalThis.__sullam={acId,fmtMoney,fmtDateAr,statusPill,findConflicts,isHoliday,addHoliday,siblingInfo,studentTotal,teacherLoad,teacherCapacityFull,promoteWaitlist,parentReportData,encodeParentReport,decodeParentReport,parentLinkFor,parentReportHtml,kioskVerdict,triageMiniQuestions,triageRecommend,focusTop,b64urlEncode,b64urlDecode,SAMPLE,validateContent,contentStats,normAr,fillCorrect,fsrsNext,retrievability,MASTERY,answerText,TEMPLATE,examPool,examCheck,examScore,weakLessons,defaultState,competence,computeStreak,dayDiff,buildMixedQueue,weeklyRecap,streakStatus,parseGamePairs,validateGame,defaultAcademy,ensureAcademy,convertCur,parseOnlineRates,studentRemaining,studentUsed,academyAlerts,academyStats,teacherSalary,fillTemplate,waLink,pinHash,pinHashStrong,verifyPin,pinNeedsUpgrade,academyForExport,stateForExport,validateAcademyImport,validateProgressImport,parentChecksum,sessionConsumed,qrMatrix,qrPayload,parseQrPayload,qrSvg,studentFlags,recordQrAttendance,handleQrText,recordPayment,studentBalance,updateStudentNote,questionBankPool,csvCell,toCsv,jsEsc,safeId,getState:()=>S,setState:v=>{S=v},getMixed:()=>M,setAcTab:v=>{acTab=v},setAcUnlocked:v=>{acUnlocked=v},setCurModal:v=>{curModal=v}};
+globalThis.__sullam={acId,fmtMoney,fmtDateAr,statusPill,findConflicts,isHoliday,addHoliday,siblingInfo,studentTotal,teacherLoad,teacherCapacityFull,promoteWaitlist,parentReportData,encodeParentReport,decodeParentReport,parentLinkFor,parentReportHtml,kioskVerdict,triageMiniQuestions,triageRecommend,focusTop,b64urlEncode,b64urlDecode,SAMPLE,validateContent,contentStats,normAr,fillCorrect,fsrsNext,retrievability,MASTERY,answerText,TEMPLATE,examPool,examCheck,examScore,weakLessons,defaultState,competence,computeStreak,dayDiff,buildMixedQueue,weeklyRecap,streakStatus,parseGamePairs,validateGame,defaultAcademy,ensureAcademy,convertCur,parseOnlineRates,studentRemaining,studentUsed,academyAlerts,academyStats,teacherSalary,fillTemplate,waLink,pinHash,pinHashStrong,verifyPin,pinNeedsUpgrade,academyForExport,stateForExport,validateAcademyImport,validateProgressImport,parentChecksum,sessionConsumed,qrMatrix,qrPayload,parseQrPayload,qrSvg,studentFlags,recordQrAttendance,handleQrText,recordPayment,studentBalance,updateStudentNote,questionBankPool,csvCell,toCsv,jsEsc,safeId,isDemoPhone,earlyWarnings,arrearsList,receiptData,receiptHtml,receiptText,parseCsvText,mapStudentImport,applyStudentImport,studentImportKey,seedTrialCenter,deleteTrialCenter,hasTrialCenter,teacherPageData,encodeTeacherPage,decodeTeacherPage,teacherLinkFor,teacherPageHtml,xlsxRowsFromEntries,unzipEntries,getState:()=>S,setState:v=>{S=v},getMixed:()=>M,setAcTab:v=>{acTab=v},setAcUnlocked:v=>{acUnlocked=v},setCurModal:v=>{curModal=v}};

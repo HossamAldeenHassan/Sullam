@@ -221,9 +221,9 @@ function lessons(){if(!curSub){
   <br><span class="stars" aria-hidden="true">${masteryStars(l.id)}</span></span></div>`}).join('')}</div>`}
 function openLesson(sid,lid){curSub=sid;curLesson=lid;view='lesson';readAll=false;render();window.scrollTo(0,0)}
 function blockHTML(b){if(b.t==='verse')return `<div class="block concept"><div class="row no-print">
-  <button class="btn alt small" onclick="hideVerse=!hideVerse;render()">${hideVerse?'إظهار الآية':'إخفاء للحفظ'}</button>
-  <span><button class="btn alt small" aria-label="تكبير خط الآية" onclick="vsize=Math.min(34,vsize+2);render()">A+</button>
-  <button class="btn alt small" aria-label="تصغير خط الآية" onclick="vsize=Math.max(16,vsize-2);render()">A-</button></span></div>
+  <button class="btn alt small" onclick="hideVerse=!hideVerse;render()">${hideVerse?'إظهار النص':'إخفاء للحفظ'}</button>
+  <span><button class="btn alt small" aria-label="تكبير الخط" onclick="vsize=Math.min(34,vsize+2);render()">A+</button>
+  <button class="btn alt small" aria-label="تصغير الخط" onclick="vsize=Math.max(16,vsize-2);render()">A-</button></span></div>
   <p class="verse ${hideVerse?'blur':''}" style="font-size:${vsize}px" ${hideVerse?'aria-hidden="true"':''}>${esc(b.x)}</p></div>`;
   if(b.t==='check')return `<div class="block check"><b>❓ ${esc(b.h||'افحص فهمك')}</b><p>${esc(b.q)}</p>
   ${b.o.map((o,i)=>`<button class="opt" data-why="${esc(b.why||'')}" onclick="checkBlock(this,${i},${b.a})">${esc(o)}</button>`).join('')}

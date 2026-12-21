@@ -917,4 +917,11 @@ const daysAgo = n => key(new Date(Date.now() - n * 864e5));
   });
 }
 
+t('general UI hygiene and release prerelease workflow', () => {
+  const appSrc = fs.readFileSync(new URL('../www/js/app.js', import.meta.url), 'utf8');
+  assert.ok(!appSrc.includes('إظهار الآية') && !appSrc.includes('خط الآية'), 'no leftover Quran UI labels in general app');
+  const wf = fs.readFileSync(new URL('../.github/workflows/build-apk.yml', import.meta.url), 'utf8');
+  assert.ok(wf.includes('contents: write') && wf.includes('--prerelease') && wf.includes('--notes-file'), 'workflow publishes honest prerelease safely');
+});
+
 console.log(`\n${passed} tests passed`);

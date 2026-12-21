@@ -104,7 +104,9 @@ body.dark .flash{background:var(--sand);color:#f1efff}
 }
 
 /* v8 sessions management + currency modal */
-nav{width:min(640px,98vw);overflow-x:auto}nav button{white-space:nowrap}
+nav{width:min(640px,96vw);overflow-x:auto;justify-content:flex-start;gap:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+nav::-webkit-scrollbar{display:none}
+nav button{white-space:nowrap;flex:0 0 auto;scroll-snap-align:center}
 .curtable{overflow-x:auto}.curtable table{width:100%;border-collapse:collapse}
 .curtable th,.curtable td{padding:8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
 .curtable input{margin:0;padding:9px}

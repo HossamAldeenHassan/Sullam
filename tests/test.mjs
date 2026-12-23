@@ -1,4 +1,4 @@
-// Sullam v11 — Node simulation tests (DOM/localStorage stubs, no browser)
+// Sullam v12 — Node simulation tests (DOM/localStorage stubs, no browser)
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert';
@@ -34,11 +34,11 @@ function boot(preset = {}) {
 const key = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const daysAgo = n => key(new Date(Date.now() - n * 864e5));
 
-// 1) Fresh install: clean, competence 0, home cards render, saved as sullam11
+// 1) Fresh install: clean, competence 0, home cards render, saved as sullam12
 {
   const { store, els, api } = boot();
-  t('fresh: schema 11 saved to sullam11, no games yet, sessions empty', () => {
-    const s = JSON.parse(store.get('sullam11')); assert.equal(s.schemaVersion, 11); assert.deepEqual(s.academy.holidays, []); assert.deepEqual(s.academy.waitlist, []); assert.equal(s.focusLine, false); assert.deepEqual(s.academy.attendance, []); assert.deepEqual(s.academy.students, []); assert.deepEqual(s.games, []);
+  t('fresh: schema 12 saved to sullam12, no games yet, sessions empty', () => {
+    const s = JSON.parse(store.get('sullam12')); assert.equal(s.schemaVersion, 12); assert.deepEqual(s.academy.holidays, []); assert.deepEqual(s.academy.waitlist, []); assert.equal(s.focusLine, false); assert.deepEqual(s.academy.attendance, []); assert.deepEqual(s.academy.students, []); assert.deepEqual(s.games, []);
     assert.equal(s.xp, 0); assert.equal(s.freezes, 1);
   });
   t('fresh: competence is 0 with all submetrics 0', () => {
@@ -59,15 +59,15 @@ const daysAgo = n => key(new Date(Date.now() - n * 864e5));
     stats: { answered: 20, correct: 17, reviews: 3, retained: 2 },
     activity: { [daysAgo(1)]: 60 }, qstats: { 'a1:0': { wrong: 2, streak: 0 } } });
   const { store, api } = boot({ sullam4: v4 });
-  t('migration: sullam4 untouched, sullam11 created', () => {
+  t('migration: sullam4 untouched, sullam12 created', () => {
     assert.equal(store.get('sullam4'), v4);
-    assert.ok(store.has('sullam11'));
+    assert.ok(store.has('sullam12'));
   });
   t('migration: xp/streak/mastery/name preserved, freeze granted', () => {
     const s = api.getState();
     assert.equal(s.xp, 1234); assert.equal(s.streak, 5); assert.equal(s.bestStreak, 5);
     assert.equal(s.mastery.a1.best, 90); assert.equal(s.studentName, 'طالب');
-    assert.equal(s.freezes, 1); assert.equal(s.schemaVersion, 11); assert.deepEqual(s.games, []);
+    assert.equal(s.freezes, 1); assert.equal(s.schemaVersion, 12); assert.deepEqual(s.games, []);
   });
 }
 
@@ -375,14 +375,14 @@ const daysAgo = n => key(new Date(Date.now() - n * 864e5));
   const { store, api } = boot({ sullam7: v7raw });
   t('v8 migration: surah/ayah become homework text, structured fields dropped', () => {
     const s = api.getState(); const x = s.academy.sessions[0];
-    assert.equal(s.schemaVersion, 11);
+    assert.equal(s.schemaVersion, 12);
     assert.equal(x.homework, 'مراجعة: الملك 1–5');
     assert.ok(!('surah' in x) && !('ayahFrom' in x) && !('ayahTo' in x));
   });
-  t('v8 migration: sullam7 preserved byte-for-byte, sullam11 written', () => {
+  t('v8 migration: sullam7 preserved byte-for-byte, sullam12 written', () => {
     assert.equal(store.get('sullam7'), v7raw);
-    assert.ok(store.has('sullam11'));
-    assert.equal(JSON.parse(store.get('sullam11')).schemaVersion, 11);
+    assert.ok(store.has('sullam12'));
+    assert.equal(JSON.parse(store.get('sullam12')).schemaVersion, 12);
   });
 }
 
@@ -398,9 +398,9 @@ const daysAgo = n => key(new Date(Date.now() - n * 864e5));
       { id: 'x1', studentId: 's2', teacherId: 't1', date: '2026-12-15', time: '10:00', status: 'scheduled', lesson: 'كسور' }] } });
   const { store, els, api, ctx } = boot({ sullam8: v8raw });
   const ac = api.ensureAcademy();
-  t('v9->v10 migration: sullam8 preserved, sullam11 written, attendance+holidays+waitlist added', () => {
+  t('v9->v10 migration: sullam8 preserved, sullam12 written, attendance+holidays+waitlist added', () => {
     assert.equal(store.get('sullam8'), v8raw);
-    assert.equal(JSON.parse(store.get('sullam11')).schemaVersion, 11);
+    assert.equal(JSON.parse(store.get('sullam12')).schemaVersion, 12);
     assert.deepEqual(ac.attendance, []); assert.equal(ac.qrLateGrace, 15); assert.deepEqual(ac.holidays, []); assert.deepEqual(ac.waitlist, []); assert.equal(ac.siblingDiscountPct, 10);
   });
   t('qr matrix: valid finder/timing/format structure, deterministic', () => {
@@ -456,9 +456,9 @@ const daysAgo = n => key(new Date(Date.now() - n * 864e5));
     attendance: [{ id: 'a1', studentId: 's1', date: '2026-12-15', time: '09:05', status: 'present', source: 'qr' }] } });
   const { store, els, api, ctx } = boot({ sullam9: v9raw });
   const ac = api.ensureAcademy();
-  t('v10 migration: sullam9 preserved byte-for-byte, sullam11 written', () => {
+  t('v10 migration: sullam9 preserved byte-for-byte, sullam12 written', () => {
     assert.equal(store.get('sullam9'), v9raw);
-    assert.equal(JSON.parse(store.get('sullam11')).schemaVersion, 11);
+    assert.equal(JSON.parse(store.get('sullam12')).schemaVersion, 12);
   });
   t('siblings: second sibling by parent phone gets 10% discount, first does not', () => {
     assert.equal(api.siblingInfo(ac, ac.students[0]).count, 2);
@@ -559,7 +559,7 @@ const daysAgo = n => key(new Date(Date.now() - n * 864e5));
   t('design/sw: flat cards, tabular numbers, stale-while-revalidate cache', () => {
     assert.ok(css.includes('.card{') && css.includes('box-shadow:none'));
     assert.ok(css.includes('font-variant-numeric:tabular-nums'));
-    assert.ok(sw.includes('sullam-v11') && sw.includes('ignoreSearch'));
+    assert.ok(sw.includes('sullam-v12') && sw.includes('ignoreSearch'));
   });
 }
 
@@ -615,20 +615,20 @@ const daysAgo = n => key(new Date(Date.now() - n * 864e5));
     assert.equal(typeof ctx.__listeners.storage, 'function');
     const other = JSON.parse(JSON.stringify(api.getState()));
     other.studentName = 'من تبويب آخر'; other.xp = 777;
-    ctx.__listeners.storage({ key: 'sullam11', newValue: JSON.stringify(other) });
+    ctx.__listeners.storage({ key: 'sullam12', newValue: JSON.stringify(other) });
     assert.equal(api.getState().studentName, 'من تبويب آخر');
     assert.equal(api.getState().xp, 777);
-    ctx.__listeners.storage({ key: 'sullam11', newValue: '{corrupt' }); // ignored, no crash
+    ctx.__listeners.storage({ key: 'sullam12', newValue: '{corrupt' }); // ignored, no crash
     ctx.__listeners.storage({ key: 'other', newValue: '{}' });
     assert.equal(api.getState().xp, 777);
-    assert.ok(store.has('sullam11'));
+    assert.ok(store.has('sullam12'));
   });
   t('worst: rapid sequential edits all persist (200 scans, distinct students)', () => {
     const ac = api.ensureAcademy();
     for (let i = 0; i < 200; i++)
       ac.students.push({ id: 'r' + i, name: 'طالب ' + i, teacherId: '', totalSessions: 8, pricePerSession: 50, currency: 'EGP', status: 'active' });
     for (let i = 0; i < 200; i++) ctx.handleQrText(api.qrPayload(ac.students[i]), 'qr');
-    const saved = JSON.parse(store.get('sullam11'));
+    const saved = JSON.parse(store.get('sullam12'));
     assert.equal(saved.academy.attendance.length, 200);
     assert.equal(new Set(saved.academy.attendance.map(a => a.id)).size, 200);
     assert.equal(saved.academy.sessions.filter(x => x.status === 'attended').length, 200);
@@ -638,16 +638,24 @@ const daysAgo = n => key(new Date(Date.now() - n * 864e5));
   const v9raw = JSON.stringify({ schemaVersion: 9, xp: 4242, studentName: 'ناجي',
     academy: { pin: '', rates: { EGP: 1 }, templates: {}, teachers: [],
       students: [{ id: 's1', name: 'يوسف', totalSessions: 8, status: 'active' }], sessions: [], attendance: [] } });
-  const { api, store } = boot({ sullam11: '{truncated', sullam9: v9raw });
-  t('worst: corrupt sullam11 falls back to sullam9 instead of wiping to default', () => {
+  const v11raw = JSON.stringify({ schemaVersion: 11, xp: 4242, studentName: 'ناجي',
+    qstats: { 'a1:0': { wrong: 2, streak: 1, lastWrong: Date.now() - 3 * 864e5 } },
+    academy: { pin: '', rates: { EGP: 1 }, templates: {}, teachers: [],
+      students: [{ id: 's1', name: 'يوسف', totalSessions: 8, status: 'active' }], sessions: [], attendance: [] } });
+  const { api, store } = boot({ sullam12: '{truncated', sullam11: v11raw, sullam9: v9raw });
+  t('worst: corrupt sullam12 falls back to sullam11 instead of wiping to default', () => {
     assert.equal(api.getState().xp, 4242);
     assert.equal(api.getState().studentName, 'ناجي');
     assert.equal(api.ensureAcademy().students.length, 1);
-    assert.equal(store.get('sullam9'), v9raw); // older copy untouched
-    assert.equal(JSON.parse(store.get('sullam11')).schemaVersion, 11);
+    assert.equal(store.get('sullam11'), v11raw); // v11 copy untouched (rollback)
+    assert.equal(store.get('sullam9'), v9raw);
+    assert.equal(JSON.parse(store.get('sullam12')).schemaVersion, 12);
+    // legacy v11 mistake (streak 1, wrong 3 days ago) is open and proof-ready, not closed
+    assert.equal(api.mistakeItems().length, 1);
+    assert.equal(api.causeSummary(api.getState()).ready, 1);
   });
-  const bad = boot({ sullam11: '["not","an","object"]', sullam9: v9raw });
-  t('worst: wrong-type sullam11 also falls back', () => {
+  const bad = boot({ sullam12: '["not","an","object"]', sullam11: v11raw, sullam9: v9raw });
+  t('worst: wrong-type sullam12 also falls back', () => {
     assert.equal(bad.api.getState().xp, 4242);
   });
 }
@@ -913,7 +921,127 @@ const daysAgo = n => key(new Date(Date.now() - n * 864e5));
     assert.ok(els.app.innerHTML.includes('صفحة المعلم بلا حساب'));
     api.setAcTab('settings'); ctx.render();
     assert.ok(els.app.innerHTML.includes('مركز تجريبي للتجربة الآمنة'));
-    assert.ok(els.app.innerHTML.includes('إصدار سُلَّم v11'));
+    assert.ok(els.app.innerHTML.includes('إصدار سُلَّم v12'));
+  });
+}
+
+// 17) v12: error-closure rules — one-tap cause, delayed double proof, retry sheet, gap map, pre-exam sweep
+{
+  const { api, ctx, els } = boot();
+  const st = api.getState();
+  const key = st.content.subjects[0].lessons[0].id + ':0';
+  const t0 = Date.now();
+  t('v12 delayed proof: immediate correct never closes (day, then week)', () => {
+    assert.equal(api.noteAnswer(key, false, t0).state, 'wrong');
+    assert.equal(api.noteAnswer(key, true, t0 + 3600e3).state, 'improving'); // same day
+    assert.equal(api.noteAnswer(key, true, t0 + 23 * 3600e3).state, 'improving'); // < 1 day
+    assert.equal(api.mistakeItems().length, 1); // still open
+    const p1 = api.noteAnswer(key, true, t0 + 864e5); // exactly 1 day
+    assert.equal(p1.state, 'proof1'); assert.equal(p1.proof, 1);
+    assert.equal(api.noteAnswer(key, true, t0 + 864e5 + 3 * 864e5).state, 'improving'); // < week
+    const closed = api.noteAnswer(key, true, t0 + 864e5 + 7 * 864e5);
+    assert.equal(closed.state, 'closed');
+    assert.equal(api.mistakeItems().length, 0);
+    assert.equal(api.causeSummary(api.getState()).closed, 1);
+    // wrong again reopens with proof reset
+    assert.equal(api.noteAnswer(key, false, t0 + 30 * 864e5).state, 'wrong');
+    assert.equal(api.getState().qstats[key].proof, 0);
+    assert.equal(api.mistakeItems().length, 1);
+  });
+  t('v12 one-tap cause: set, change mind without double-count, summary top', () => {
+    assert.equal(api.setMistakeCause(key, 'careless', t0 + 30 * 864e5), true);
+    assert.equal(api.setMistakeCause(key, 'confused', t0 + 30 * 864e5 + 1000), true); // changed mind
+    const q = api.getState().qstats[key];
+    assert.equal(q.cause, 'confused');
+    assert.equal(q.causeCounts.careless, 0);
+    assert.equal(q.causeCounts.confused, 1);
+    assert.equal(api.setMistakeCause(key, 'bogus'), false);
+    const sum = api.causeSummary(api.getState());
+    assert.equal(sum.open, 1); assert.equal(sum.top[0].id, 'confused'); assert.equal(sum.unclassified, 0);
+    assert.equal(api.causeLabel('forgot'), 'نسيت القانون');
+  });
+  t('v12 retry sheet: questions first, answer key last, escaped + CSP', () => {
+    const items = api.mistakeItems();
+    assert.equal(items.length, 1);
+    const parts = api.retrySheetHtml(items, { name: 'سُلَّم <b>', teacher: '' }, 'طالب <i>', '');
+    assert.ok(!parts.qs.includes('مفتاح الإجابة'));
+    assert.ok(parts.key.includes('مفتاح الإجابة'));
+    assert.ok(parts.head.includes('&lt;b&gt;') && parts.head.includes('&lt;i&gt;'));
+    const doc = api.retrySheetDocument(items, { name: 'سُلَّم' }, 'طالب', '');
+    assert.ok(doc.includes('Content-Security-Policy'));
+    assert.ok(doc.indexOf(items[0].q) < doc.indexOf('مفتاح الإجابة'));
+    assert.ok(doc.includes('break-before:page'));
+  });
+  t('v12 pre-exam sweep: mistakes + due + next-7-days, weakest first, deferred honest', () => {
+    const s2 = api.defaultState();
+    const lessons = [];
+    s2.content.subjects.forEach(su => su.lessons.forEach(l => lessons.push(l)));
+    const now = Date.now();
+    s2.qstats = { [lessons[0].id + ':0']: { wrong: 3, proof: 0, proofDue: now - 1000, lastWrong: now - 2 * 864e5 } };
+    s2.srs = {
+      [lessons[1].id + ':0']: { s: 2, d: 5, reps: 1, lapses: 0, last: now - 5 * 864e5, due: now - 864e5 },
+      [lessons[2].id + ':0']: { s: 5, d: 5, reps: 2, lapses: 0, last: now - 2 * 864e5, due: now + 3 * 864e5 },
+      [lessons[3].id + ':0']: { s: 30, d: 5, reps: 3, lapses: 0, last: now, due: now + 30 * 864e5 },
+    };
+    const sw = api.buildPreExamSweep(20, s2, now);
+    const keys = sw.items.map(x => x.lid + ':' + x.qi);
+    assert.equal(keys[0], lessons[0].id + ':0'); // open mistake weakest first
+    assert.ok(keys.includes(lessons[1].id + ':0')); // due
+    assert.ok(keys.includes(lessons[2].id + ':0')); // upcoming within 7 days
+    assert.ok(!keys.includes(lessons[3].id + ':0')); // far future excluded
+    assert.ok(sw.items[0].sources.includes('دفتر أخطاء'));
+    const small = api.buildPreExamSweep(1, s2, now);
+    assert.equal(small.items.length, 1);
+    assert.equal(small.deferred, small.total - 1);
+    assert.ok(small.deferred > 0);
+  });
+  t('v12 class gap map: students x topics, common gap, undo, validation', () => {
+    const ac = api.defaultAcademy();
+    ac.students.push(
+      { id: 'g1', name: 'طالب أ', status: 'active', totalSessions: 8, pricePerSession: 100, currency: 'EGP' },
+      { id: 'g2', name: 'طالب ب', status: 'active', totalSessions: 8, pricePerSession: 100, currency: 'EGP' },
+      { id: 'g3', name: 'طالب ج', status: 'active', totalSessions: 8, pricePerSession: 100, currency: 'EGP' });
+    assert.equal(api.addGapMark(ac, 'g1', 'جمع الكسور', 'confused').ok, true);
+    assert.equal(api.addGapMark(ac, 'g1', 'جمع الكسور', 'forgot').ok, true);
+    assert.equal(api.addGapMark(ac, 'g2', 'جمع الكسور', 'careless').ok, true);
+    assert.equal(api.addGapMark(ac, 'g3', 'قواعد', 'understand').ok, true);
+    assert.equal(api.addGapMark(ac, 'nope', 'جمع الكسور', 'careless').ok, false);
+    assert.equal(api.addGapMark(ac, 'g1', '  ', 'careless').ok, false);
+    assert.equal(api.addGapMark(ac, 'g1', 'جمع الكسور', 'bogus').ok, false);
+    const map = api.classGapMap(ac);
+    assert.equal(map.topics[0].topic, 'جمع الكسور');
+    assert.equal(map.topics[0].studentsAffected, 2); // 2 of 3 share the gap
+    assert.equal(map.topics[0].total, 3);
+    assert.equal(map.cells.g1['جمع الكسور'], 2);
+    assert.equal(map.rows[0].student.id, 'g1');
+    const undone = api.undoGapMark(ac);
+    assert.equal(undone.topic, 'قواعد');
+    assert.equal(api.classGapMap(ac).totalMarks, 3);
+    // trial centre seeds demo gap marks and one-click delete removes them
+    const ac2 = api.defaultAcademy();
+    assert.equal(api.seedTrialCenter(ac2).ok, true);
+    assert.ok(api.classGapMap(ac2).totalMarks >= 4);
+    api.deleteTrialCenter(ac2);
+    assert.equal((ac2.gapMarks || []).length, 0);
+  });
+  t('v12 views render: notebook cause picker, retry print, exam sweep, gaps tab', () => {
+    ctx.go('review');
+    for (const x of ['دفتر أخطائك', 'ليه غلطت؟', 'ورقة إعادة محاولة للطباعة', 'مسح ما قبل الامتحان', 'إثبات'])
+      assert.ok(els.app.innerHTML.includes(x), x);
+    ctx.go('retryprint');
+    assert.ok(els.app.innerHTML.includes('ورقة إعادة محاولة'));
+    assert.ok(els.app.innerHTML.includes('مفتاح الإجابة'));
+    ctx.go('exam');
+    assert.ok(els.app.innerHTML.includes('مسح ما قبل الامتحان'));
+    const st2 = api.getState();
+    st2.academy = api.defaultAcademy();
+    st2.academy.students.push({ id: 'v1', name: 'طالب عرض', status: 'active', totalSessions: 8, pricePerSession: 100, currency: 'EGP' });
+    api.addGapMark(st2.academy, 'v1', 'جمع الكسور', 'careless');
+    api.addGapMark(st2.academy, 'v1', 'جمع الكسور', 'careless');
+    api.setState(st2); api.setAcUnlocked(true);
+    ctx.go('academy'); api.setAcTab('gaps'); ctx.render();
+    for (const x of ['خريطة فجوات الفصل', 'جمع الكسور', 'طالب عرض', 'سبب الخطأ'])
+      assert.ok(els.app.innerHTML.includes(x), x);
   });
 }
 

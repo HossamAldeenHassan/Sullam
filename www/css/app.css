@@ -154,3 +154,17 @@ body.hc .focusline{background:rgba(251,191,36,.22);box-shadow:0 0 0 9999px rgba(
 .offline-banner{background:var(--goldbg);color:var(--gold);border:1px solid var(--gold);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:14px;font-weight:800;text-align:center}
 @media(max-width:600px){.kbd-hint{display:none}}
 @media print{.toast,.offline-banner{display:none!important}}
+
+/* v12: error-closure causes, retry sheet, class gap map — purple/blue identity kept */
+.causebox{margin:10px 0;padding:10px 12px;border:1px dashed var(--line);border-radius:14px;background:var(--card)}
+.causechip{min-height:44px;padding:8px 12px;font-size:14px}
+.causechip.sel{background:var(--vio);color:#fff;border-color:var(--vio2)}
+.gapwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.gaptable{width:100%;border-collapse:collapse;min-width:420px}
+.gaptable th,.gaptable td{padding:8px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
+.gaptable th:first-child{text-align:right;white-space:nowrap}
+.gaptable td.hot{background:var(--badbg);color:var(--bad);font-weight:900}
+.gaptable td.warm{background:var(--goldbg);color:var(--gold);font-weight:800}
+.retryq{break-inside:avoid}
+@media print{.answerskey{break-before:page}.causebox{display:none!important}
+ .gaptable td.hot,.gaptable td.warm{background:#fff!important;color:#000!important}}

@@ -1,6 +1,6 @@
 {
   "name": "sullam",
-  "version": "11.0.0",
+  "version": "12.0.0",
   "private": true,
   "description": "Arabic offline-first general learning platform: lessons, quizzes, spaced review, local sessions management, QR door kiosk, parent report link without account",
   "scripts": {

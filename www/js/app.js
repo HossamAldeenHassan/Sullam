@@ -1,15 +1,15 @@
 
 'use strict';
-/* سُلَّم v11 — إنذار مبكر بإجراء واحد + متأخرات الأقدم أولًا وإيصال + استيراد طلاب CSV/Excel بلا تكرار + مركز تجريبي قابل للحذف بضغطة + صفحة معلم محلية بلا حساب، فوق v10 — رابط ولي أمر بلا حساب + تنظيم حصص + كشك باب + فرز مجاني + مسطرة تركيز، فوق v9 حضور QR أوفلاين وفوق v8 — منصة تعليمية عامة: إدارة حصص واشتراكات عامة (لا أكاديمية قرآن؛ ذلك تطبيق مستقل لاحقًا)، فوق v7. */
+/* سُلَّم v12 — قواعد إغلاق الخطأ: سبب بضغطة واحدة + إغلاق بإثباتين مؤجلين (يوم ثم أسبوع) لا بصح فوري + ورقة إعادة محاولة للطباعة + خريطة فجوات فصل (طلاب×موضوعات) + مسح ما قبل الامتحان، فوق v11 — إنذار مبكر بإجراء واحد + متأخرات الأقدم أولًا وإيصال + استيراد طلاب CSV/Excel بلا تكرار + مركز تجريبي قابل للحذف بضغطة + صفحة معلم محلية بلا حساب، فوق v10 — رابط ولي أمر بلا حساب + تنظيم حصص + كشك باب + فرز مجاني + مسطرة تركيز، فوق v9 حضور QR أوفلاين وفوق v8 — منصة تعليمية عامة: إدارة حصص واشتراكات عامة (لا أكاديمية قرآن؛ ذلك تطبيق مستقل لاحقًا)، فوق v7. */
 /* المحتوى الافتراضي في js/data.js */
 /* ---------- الحالة والترحيل من v2 ---------- */
 function todayKey(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function defaultState(){return{schemaVersion:11,focusLine:false,focusSize:1,triage:null,academy:null,games:[],voiceEncourage:false,freezes:1,bestStreak:0,lastGrace:null,lastFreezeAward:0,freezeLog:[],streakNote:'',daily:{},compHistory:{},studentName:'',grade:'',brand:{name:'سُلَّم',tagline:'تعلّم يصعد بك، درجة درجة',teacher:'',theme:''},xp:0,level:1,streak:0,done:{},dark:false,hc:false,rm:false,spaced:false,fs:16,reminder:'18:37',dailyGoal:50,content:SAMPLE,titles:[],srs:{},mastery:{},progress:{},activity:{},stats:{answered:0,correct:0,reviews:0,retained:0},backup:null,lastDay:null,exams:[],certificates:[],history:[],qstats:{}}}
+function defaultState(){return{schemaVersion:12,focusLine:false,focusSize:1,triage:null,academy:null,games:[],voiceEncourage:false,freezes:1,bestStreak:0,lastGrace:null,lastFreezeAward:0,freezeLog:[],streakNote:'',daily:{},compHistory:{},studentName:'',grade:'',brand:{name:'سُلَّم',tagline:'تعلّم يصعد بك، درجة درجة',teacher:'',theme:''},xp:0,level:1,streak:0,done:{},dark:false,hc:false,rm:false,spaced:false,fs:16,reminder:'18:37',dailyGoal:50,content:SAMPLE,titles:[],srs:{},mastery:{},progress:{},activity:{},stats:{answered:0,correct:0,reviews:0,retained:0},backup:null,lastDay:null,exams:[],certificates:[],history:[],qstats:{}}}
 let S;
 { /* كل مفتاح يُقرأ وحده: تلف أحدث نسخة لا يمسح الكل، نرجع لأقدم نسخة سليمة (والقديمة لا تُكتب فوقها أبدًا) */
   const readKey=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');
     return(v&&typeof v==='object'&&!Array.isArray(v))?v:null}catch(e){return null}};
-  const found=['sullam11','sullam10','sullam9','sullam8','sullam7','sullam6','sullam5','sullam4','sullam3','sullam2']
+  const found=['sullam12','sullam11','sullam10','sullam9','sullam8','sullam7','sullam6','sullam5','sullam4','sullam3','sullam2']
     .map(readKey).find(Boolean);
   S=Object.assign(defaultState(),found||{});
 }
@@ -17,16 +17,16 @@ S.srs=S.srs||{};S.mastery=S.mastery||{};S.progress=S.progress||{};S.activity=S.a
 S.stats=Object.assign({answered:0,correct:0,reviews:0,retained:0},S.stats||{});
 S.brand=Object.assign({name:'سُلَّم',tagline:'تعلّم يصعد بك، درجة درجة',teacher:'',theme:''},S.brand||{});
 S.exams=S.exams||[];S.certificates=S.certificates||[];S.history=S.history||[];S.qstats=S.qstats||{};S.studentName=S.studentName||'';S.grade=S.grade||'';
-S.schemaVersion=11;S.focusLine=!!S.focusLine;S.focusSize=S.focusSize===2?2:1;S.triage=S.triage||null;S.games=Array.isArray(S.games)?S.games.filter(g=>g&&g.title&&Array.isArray(g.pairs)&&g.pairs.length>=2):[];S.voiceEncourage=!!S.voiceEncourage;if(S.freezes==null)S.freezes=1;S.bestStreak=Math.max(S.bestStreak||0,S.streak||0);S.freezeLog=S.freezeLog||[];S.daily=S.daily||{};S.compHistory=S.compHistory||{};
+S.schemaVersion=12;S.focusLine=!!S.focusLine;S.focusSize=S.focusSize===2?2:1;S.triage=S.triage||null;S.games=Array.isArray(S.games)?S.games.filter(g=>g&&g.title&&Array.isArray(g.pairs)&&g.pairs.length>=2):[];S.voiceEncourage=!!S.voiceEncourage;if(S.freezes==null)S.freezes=1;S.bestStreak=Math.max(S.bestStreak||0,S.streak||0);S.freezeLog=S.freezeLog||[];S.daily=S.daily||{};S.compHistory=S.compHistory||{};
 const save=()=>{try{const ck=todayKey();S.compHistory=S.compHistory||{};S.compHistory[ck]=competence(S).score;
   [S.compHistory,S.daily||{}].forEach(o=>{const ks=Object.keys(o).sort();while(ks.length>200)delete o[ks.shift()]});
-  localStorage.setItem('sullam11',JSON.stringify(S))}catch(e){announce('تعذّر الحفظ: مساحة التخزين ممتلئة، صدّر نسخة احتياطية من حسابي')}};
+  localStorage.setItem('sullam12',JSON.stringify(S))}catch(e){announce('تعذّر الحفظ: مساحة التخزين ممتلئة، صدّر نسخة احتياطية من حسابي')}};
 let view='home',curSub=null,curLesson=null,hideVerse=false,vsize=22,searchQ='',readAll=false;
 /* تبويب آخر حفظ؟ نتبنّى نسخته بدل الكتابة فوقها بنسختنا القديمة (لا معاملة متعددة التبويبات محليًا) */
 try{if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('storage',e=>{
-  if(!e||e.key!=='sullam11'||!e.newValue)return;
+  if(!e||e.key!=='sullam12'||!e.newValue)return;
   try{const v=JSON.parse(e.newValue);if(!v||typeof v!=='object'||Array.isArray(v))return;
-    S=Object.assign(defaultState(),v);S.schemaVersion=11;ensureAcademy();render()}catch(err){}
+    S=Object.assign(defaultState(),v);S.schemaVersion=12;ensureAcademy();render()}catch(err){}
 })}catch(e){}
 let flashFlip=false,matchSel=null,matchGameId=null,matchDone=0,matchTotal=0,matchMistakes=0,gameMsg='',pendingImport=null,importReport=null,showKey=false,importText='';
 let Q=null; /* جلسة اختبار */
@@ -321,7 +321,9 @@ function quiz(){const l=findLesson(curSub,curLesson);
       <b>${Q.feedback.ok?'✓ إجابة صحيحة! +10 XP':'✗ ليست صحيحة.'}</b>
       ${Q.feedback.ok?'':'<br>الإجابة الصحيحة: <b>'+esc(answerText(q))+'</b>'}
       ${q.why?'<br>'+esc(q.why):''}
-      ${!Q.feedback.ok&&!isRetry?'<br><span class="mut">سيعود هذا السؤال في نهاية التحدي لتصححه.</span>':''}</div>
+      ${!Q.feedback.ok&&!isRetry?'<br><span class="mut">سيعود هذا السؤال في نهاية التحدي لتصححه، وإثباته المحسوب بعد يوم ثم أسبوع.</span>':''}
+      ${Q.feedback.ok?feedbackNoteText(Q.feedback.note):''}
+      ${!Q.feedback.ok?causePickerHtml(l.id+':'+Q.queue[Q.pos]):''}</div>
       <button class="btn" id="nextq" onclick="nextQuestion()">${Q.pos+1>=total?'عرض النتيجة':'السؤال التالي ←'}</button>`
     :`<button class="btn" ${canSubmit?'':'disabled'} onclick="submitAnswer()">تأكيد الإجابة</button>`}
     <p><button class="btn alt small" onclick="if(confirm('إنهاء التحدي الآن؟ لن تُحسب نتيجة جزئية.')){Q=null;view='lesson';render()}">إنهاء التحدي</button></p>
@@ -341,8 +343,8 @@ function submitAnswer(){const l=findLesson(curSub,curLesson),q=curQ();if((q.type
   if(firstTry&&ok)Q.firstCorrect++;
   if(ok){Q.streak++;Q.bestStreak=Math.max(Q.bestStreak,Q.streak);addXP(10)}
   else{Q.streak=0;if(firstTry){Q.retried.add(idx);Q.queue.push(idx)}}
-  if(firstTry)noteAnswer(l.id+':'+idx,ok);
-  Q.feedback={ok};save();announce(ok?'إجابة صحيحة':'إجابة غير صحيحة');render();
+  const note=firstTry?noteAnswer(l.id+':'+idx,ok):null;
+  Q.feedback={ok,note};save();announce(ok?'إجابة صحيحة':'إجابة غير صحيحة');render();
   const n=$('nextq');if(n)n.focus()}
 function nextQuestion(){Q.pos++;Q.sel=null;Q.fill='';Q.order=[];Q.feedback=null;
   if(Q.pos>=Q.queue.length){Q.done=true;const l=findLesson(curSub,curLesson);
@@ -510,7 +512,7 @@ function profile(){const dist=[0,0,0,0,0];allLessons().forEach(({l})=>dist[maste
   <p><label><input type="checkbox" ${S.spaced?'checked':''} onchange="S.spaced=this.checked;save();render()"> تباعد أسطر أوسع (أسهل للقراءة)</label></p>
   <p><label><input type="checkbox" ${S.focusLine?'checked':''} onchange="S.focusLine=this.checked;save();render()"> 📏 مسطرة تركيز سطر في الدرس (تتبع إصبعك/المؤشر، وتتحرك بأزرار ↑ ↓)</label>
   <label>ارتفاع المسطرة<select onchange="S.focusSize=+this.value;save();render()"><option value="1" ${S.focusSize===1?'selected':''}>سطر واحد</option><option value="2" ${S.focusSize===2?'selected':''}>سطران</option></select></label></p>
-  <p class="mut"><small>إصدار سُلَّم v11 · بياناتك على هذا الجهاز (مفتاح sullam11)، ونسخ v10 وما قبلها باقية للرجوع.</small></p>
+  <p class="mut"><small>إصدار سُلَّم v12 · بياناتك على هذا الجهاز (مفتاح sullam12)، ونسخ v11 وما قبلها باقية للرجوع.</small></p>
   <p><label><input type="checkbox" ${S.rm?'checked':''} onchange="S.rm=this.checked;save();render()"> تقليل الحركة والأنيميشن</label></p>
   <p><label>هدف XP اليومي<br><input type="number" min="10" max="500" step="10" value="${S.dailyGoal}"
     onchange="S.dailyGoal=Math.max(10,+this.value||50);save();render()"></label></p>
@@ -544,9 +546,9 @@ function validateAcademyImport(d){
   if(!_isObj(d))return{ok:false,error:'الملف ليس بيانات حصص صالحة'};
   if(_dangerousKeys(d))return{ok:false,error:'الملف فيه مفاتيح غير آمنة — رُفض وبياناتك الحالية كما هي'};
   for(const k of['students','teachers','sessions'])if(!Array.isArray(d[k]))return{ok:false,error:'الملف ناقص: '+k};
-  for(const k of['attendance','holidays','waitlist','payments'])if(d[k]!=null&&!Array.isArray(d[k]))return{ok:false,error:'حقل تالف: '+k};
+  for(const k of['attendance','holidays','waitlist','payments','gapMarks'])if(d[k]!=null&&!Array.isArray(d[k]))return{ok:false,error:'حقل تالف: '+k};
   if(d.students.length>5000||d.teachers.length>1000||d.sessions.length>50000
-    ||(d.attendance||[]).length>100000||(d.waitlist||[]).length>5000||(d.payments||[]).length>50000)
+    ||(d.attendance||[]).length>100000||(d.waitlist||[]).length>5000||(d.payments||[]).length>50000||(d.gapMarks||[]).length>20000)
     return{ok:false,error:'الملف أكبر من الحد المعقول — رُفض'};
   const dup=(arr,label)=>{const seen=new Set();for(const x of arr){if(!_isObj(x)||!_strOk(x.id,80)||!x.id)
       return label+' فيه سجل تالف أو بلا معرف';
@@ -565,6 +567,9 @@ function validateAcademyImport(d){
       ||(x.status!=null&&!['attended','absent','postponed','scheduled'].includes(x.status))
       ||!_strOk(x.lesson,500)||!_strOk(x.homework,1000))
     return{ok:false,error:'فيه حصة تالفة في الملف — رُفض الاستيراد'}}
+  for(const g of(d.gapMarks||[]))if(!_isObj(g)||!_strOk(g.studentId,80)||!g.studentId
+      ||!_strOk(g.topic,120)||!g.topic||!_strOk(g.cause,30))
+    return{ok:false,error:'فيه علامة فجوة تالفة في الملف — رُفض الاستيراد'};
   if(d.rates!=null&&!_isObj(d.rates))return{ok:false,error:'أسعار العملات تالفة — رُفض الاستيراد'};
   if(d.templates!=null&&!_isObj(d.templates))return{ok:false,error:'القوالب تالفة — رُفض الاستيراد'};
   return{ok:true}}
@@ -579,6 +584,11 @@ function validateProgressImport(d){
   for(const k of['exams','certificates','history','games','freezeLog','titles'])
     if(d[k]!=null&&(!Array.isArray(d[k])||d[k].length>10000))
       return{ok:false,error:'حقل تالف: '+k+' — رُفض الاستيراد'};
+  if(d.qstats!=null){const qk=Object.keys(d.qstats);if(qk.length>20000)
+      return{ok:false,error:'دفتر الأخطاء أكبر من الحد المعقول — رُفض الاستيراد'};
+    for(const k of qk){const q=d.qstats[k];
+      if(!_isObj(q)||!_numOk(q.wrong,1e6)||!_numOk(q.proof,10)||!_strOk(q.cause,30))
+        return{ok:false,error:'فيه سجل خطأ تالف في الملف — رُفض الاستيراد'}}}
   if(!_strOk(d.studentName,160)||!_strOk(d.grade,160))
     return{ok:false,error:'بيانات الطالب تالفة — رُفض الاستيراد'};
   if(d.academy!=null){const v=validateAcademyImport(d.academy);if(!v.ok)return v}
@@ -587,18 +597,92 @@ function exportProgress(){download('sullam-progress.json',JSON.stringify(stateFo
 
 
 /* ---------- v4: دفتر أخطاء + امتحان مؤقت + تقرير + شهادة + استعادة ---------- */
-function noteAnswer(k,ok){const q=S.qstats[k]||{wrong:0,streak:0,lastWrong:0};
-  if(ok){q.streak++;if(q.streak>=2&&q.wrong>0){delete S.qstats[k];return}}
-  else{q.wrong++;q.streak=0;q.lastWrong=Date.now()}
-  S.qstats[k]=q}
+/* ---------- v12: قواعد إغلاق الخطأ — سبب بضغطة + إثبات مؤجل مرتين ----------
+   الصح الفوري لا يقفل خطأ أبدًا (إتقان كاذب): بعد الخطأ أول إثبات لا يُحتسب
+   إلا بعد يوم على الأقل، والثاني بعد أسبوع من الأول. التدريب قبل الموعد
+   مسموح دائمًا ويُسمى «بيتحسن» بصراحة، لكنه لا يقدّم موعد الإثبات. */
+const MISTAKE_CAUSES=[['understand','ما فهمتش الفكرة'],['confused','خلطت بين حاجتين'],
+  ['careless','سهو / استعجال'],['forgot','نسيت القانون'],['guess','خمّنت']];
+const PROOF1_MS=864e5,PROOF2_MS=7*864e5;
+function causeLabel(id){const c=MISTAKE_CAUSES.find(x=>x[0]===id);return c?c[1]:''}
+function noteAnswer(k,ok,now){now=now||Date.now();
+  let q=S.qstats[k];
+  if(!ok){q=q||{wrong:0,streak:0,lastWrong:0};
+    q.wrong=(q.wrong||0)+1;q.streak=0;q.proof=0;q.closed=false;q.closedAt=0;
+    q.lastWrong=now;q.proofDue=now+PROOF1_MS;q.cause='';q.causeAt=0;
+    S.qstats[k]=q;return{state:'wrong',proof:0,proofDue:q.proofDue}}
+  if(!q||!q.wrong||q.closed)return{state:'correct',proof:q?(q.proof||0):0,proofDue:0};
+  /* خطأ قديم من v11 بلا موعد إثبات: مستحق الآن، وصحّه القديم لا يُحتسب إثباتًا */
+  if(q.proof==null)q.proof=0;
+  if(!q.proofDue)q.proofDue=q.lastWrong?q.lastWrong+PROOF1_MS:0;
+  if(now<q.proofDue){S.qstats[k]=q;return{state:'improving',proof:q.proof,proofDue:q.proofDue}}
+  q.proof++;q.streak=q.proof;q.lastProofAt=now;
+  if(q.proof>=2){q.closed=true;q.closedAt=now;q.proofDue=0;S.qstats[k]=q;
+    return{state:'closed',proof:2,proofDue:0}}
+  q.proofDue=now+PROOF2_MS;S.qstats[k]=q;
+  return{state:'proof1',proof:1,proofDue:q.proofDue}}
+function setMistakeCause(k,causeId,now){now=now||Date.now();
+  if(!MISTAKE_CAUSES.some(c=>c[0]===causeId))return false;
+  const q=S.qstats[k];if(!q||!q.wrong||q.closed)return false;
+  q.causeCounts=q.causeCounts||{};
+  /* تغيير الرأي في نفس نوبة الخطأ لا يضاعف العدّ */
+  if(q.cause&&q.cause!==causeId&&q.causeFor===q.lastWrong)
+    q.causeCounts[q.cause]=Math.max(0,(q.causeCounts[q.cause]||0)-1);
+  if(q.cause!==causeId||q.causeFor!==q.lastWrong)
+    q.causeCounts[causeId]=(q.causeCounts[causeId]||0)+1;
+  q.cause=causeId;q.causeAt=now;q.causeFor=q.lastWrong;
+  S.qstats[k]=q;return true}
+function setCauseUi(k,causeId){if(setMistakeCause(k,causeId)){save();render();
+  toast('اتسجل السبب: '+causeLabel(causeId)+' — العلاج على قد السبب.','ok')}}
+function proofStatusText(x,now){now=now||Date.now();
+  if(x.closed)return 'مقفول بإثباتين مؤجلين ✓';
+  const due=x.proofDue||0;
+  if(due&&now<due)return (x.proof?'أثبت مرة · الإثبات الثاني':'الإثبات الأول')
+    +' بعد '+new Date(due).toLocaleDateString('ar-EG')+' — صح قبلها = بيتحسن، مش إغلاق';
+  return x.proof?'أثبت مرة · جاهز للإثبات الثاني الآن':'جاهز للإثبات الأول الآن'}
+function feedbackNoteText(note){if(!note)return '';
+  if(note.state==='improving')return '<br><span class="mut">بيتحسن ✓ — ده تدريب، والإثبات المحسوب بعد '
+    +new Date(note.proofDue).toLocaleDateString('ar-EG')+' (الصح الفوري لا يقفل الخطأ).</span>';
+  if(note.state==='proof1')return '<br><span class="mut">إثبات أول اتحسب ✓ — الإثبات الثاني بعد '
+    +new Date(note.proofDue).toLocaleDateString('ar-EG')+' ويتقفل الخطأ.</span>';
+  if(note.state==='closed')return '<br><span class="mut">اتقفل الخطأ بإثباتين مؤجلين ✓ — إتقان حقيقي مش صح فوري.</span>';
+  return ''}
+function causePickerHtml(k){const q=S.qstats[k];if(!q||!q.wrong||q.closed)return '';
+  return '<div class="causebox no-print"><b>ليه غلطت؟</b> <span class="mut">بضغطة واحدة — عشان العلاج يبقى على قد السبب:</span><br>'
+    +MISTAKE_CAUSES.map(([id,label])=>'<button type="button" class="chip causechip'+(q.cause===id?' sel':'')
+      +'" aria-pressed="'+(q.cause===id)+'" onclick="setCauseUi(\''+jsEsc(k)+'\',\''+id+'\')">'+esc(label)+'</button>').join('')
+    +'</div>'}
+function causeSummary(st){st=st||S;const counts={};let open=0,unclassified=0,ready=0,closed=0;
+  const now=Date.now();
+  Object.values(st.qstats||{}).forEach(q=>{if(!q||!q.wrong)return;
+    if(q.closed){closed++;return}
+    open++;if(q.cause&&causeLabel(q.cause))counts[q.cause]=(counts[q.cause]||0)+1;else unclassified++;
+    if(!q.proofDue||now>=q.proofDue)ready++});
+  const top=Object.entries(counts).sort((a,b)=>b[1]-a[1])
+    .map(([id,n])=>({id,label:causeLabel(id),n}));
+  return{open,closed,ready,unclassified,top}}
 function mistakeItems(){const out=[];S.content.subjects.forEach(su=>su.lessons.forEach(l=>(l.quiz||[]).forEach((q,i)=>{
-  const st=S.qstats[l.id+':'+i];if(st&&st.wrong)out.push({sid:su.id,lid:l.id,qi:i,sub:su.name,lesson:l.title,q:q.q,wrong:st.wrong,streak:st.streak||0}) })));
-  return out.sort((a,b)=>b.wrong-a.wrong)}
-function mistakeNotebook(){const m=mistakeItems();if(!m.length)return '';
-  return `<section class="card"><h3>دفتر أخطائك (${m.length})</h3>
-  <p class="mut">كل سؤال أخطأت فيه يبقى هنا حتى تجيب عنه صحيحًا مرتين متتاليتين في التحدي أو الامتحان، فيخرج من الدفتر.</p>
-  ${m.slice(0,8).map(x=>`<div class="task"><span><b>${esc(x.q)}</b><br><span class="mut">${esc(x.sub)} · ${esc(x.lesson)} · أخطأت ${x.wrong} مرة${x.streak?' · صح مرة، باقي مرة':''}</span></span>
-  <button class="btn small" onclick="openLesson('${jsEsc(x.sid)}','${jsEsc(x.lid)}')">راجع الدرس</button></div>`).join('')}</section>`}
+  const k=l.id+':'+i,st=S.qstats[k];
+  if(st&&st.wrong&&!st.closed)out.push({key:k,sid:su.id,lid:l.id,qi:i,sub:su.name,lesson:l.title,
+    q:q.q,question:q,wrong:st.wrong,streak:st.streak||0,proof:st.proof||0,
+    proofDue:st.proofDue||(st.lastWrong?st.lastWrong+PROOF1_MS:0),lastWrong:st.lastWrong||0,
+    cause:st.cause||''}) })));
+  return out.sort((a,b)=>b.wrong-a.wrong||a.proof-b.proof||a.lastWrong-b.lastWrong)}
+function mistakeNotebook(){const m=mistakeItems(),sum=causeSummary(S);
+  if(!m.length)return sum.closed?`<section class="card"><h3>دفتر أخطائك</h3>
+    <p class="mut">لا أخطاء مفتوحة الآن — وأقفلت ${sum.closed} خطأ بإثباتين مؤجلين (يوم ثم أسبوع)، مش بصح فوري. ده إتقان حقيقي.</p></section>`:'';
+  return `<section class="card"><h3>دفتر أخطائك (${m.length} مفتوح)</h3>
+  <p class="mut">الخطأ لا يُقفل بصح فوري: إثبات أول بعد يوم على الأقل، وإثبات ثانٍ بعد أسبوع من الأول.
+  الصح قبل الموعد = «بيتحسن» وبيتحسب تدريبًا، لكنه لا يقفل ولا يقدّم الموعد.
+  جاهز للإثبات الآن: <b>${sum.ready}</b>${sum.closed?' · مقفول بإثباتين: <b>'+sum.closed+'</b>':''}</p>
+  ${sum.top.length?'<p>أسباب أخطائك المفتوحة: '+sum.top.map(c=>'<span class="pill blue">'+esc(c.label)+' ×'+c.n+'</span>').join(' ')
+    +(sum.unclassified?' <span class="pill warn">بلا سبب ×'+sum.unclassified+'</span>':'')+'</p>':''}
+  <div class="row no-print"><button class="btn blue small" onclick="view='retryprint';render()">🖨 ورقة إعادة محاولة للطباعة</button>
+  <button class="btn small" onclick="startPreExam()">🎯 مسح ما قبل الامتحان</button></div>
+  ${m.slice(0,8).map(x=>`<div class="task"><span><b>${esc(x.q)}</b><br><span class="mut">${esc(x.sub)} · ${esc(x.lesson)} · أخطأت ${x.wrong} مرة · ${esc(proofStatusText(x))}</span>
+  ${causePickerHtml(x.key)}</span>
+  <button class="btn small" onclick="openLesson('${jsEsc(x.sid)}','${jsEsc(x.lid)}')">راجع الدرس</button></div>`).join('')}
+  ${m.length>8?'<p class="mut">و'+(m.length-8)+' خطأ مفتوح آخر في ورقة إعادة المحاولة ومسح ما قبل الامتحان.</p>':''}</section>`}
 function examPool(scope){const out=[];S.content.subjects.forEach(su=>{if(scope&&scope!=='all'&&su.id!==scope)return;
   su.lessons.forEach(l=>(l.quiz||[]).forEach((q,i)=>out.push({sid:su.id,lid:l.id,qi:i,sub:su.name,lesson:l.title,q})))});
   return out}
@@ -620,7 +704,7 @@ function examView(){
   if(E&&E.done)return examResult();
   if(E)return examRun();
   const pool=examPool(examScope);
-  return head()+`<h2>امتحان محاكي مؤقّت</h2>
+  return head()+`<h2>امتحان محاكي مؤقّت</h2>`+preExamCard()+`
   <section class="card"><p class="mut">امتحان تدريبي محلي: أسئلة مخلوطة، بلا تلميح ولا نتيجة حتى تسلّم. يمكنك التنقل والتعليم للمراجعة، وينتهي تلقائيًا عند نفاد الوقت. ليس امتحانًا مراقبًا.</p>
   <p><label>النطاق<br><select onchange="examScope=this.value;render()">
   <option value="all" ${examScope==='all'?'selected':''}>كل المواد</option>
@@ -703,7 +787,8 @@ function examResult(){const r=E.result;
     <b>${ok?'✓':'✗'} ${i+1}. ${esc(it.q.q)}</b><br>
     <span class="mut">${esc(it.sub)} · ${esc(it.lesson)}</span>
     ${ok?'':'<br>الإجابة الصحيحة: <b>'+esc(answerText(it.q))+'</b>'}
-    ${it.q.why?'<br>'+esc(it.q.why):''}</div>`}).join('')}</section>`}
+    ${it.q.why?'<br>'+esc(it.q.why):''}
+    ${ok?'':causePickerHtml(it.lid+':'+it.qi)}</div>`}).join('')}</section>`}
 function issueCert(title,pct){certData={title,pct,date:new Date().toLocaleDateString('ar-EG'),
     code:'SLM-'+Date.now().toString(36).toUpperCase()};
   S.certificates.push(Object.assign({t:Date.now()},certData));save();view='cert';render()}
@@ -723,7 +808,7 @@ function reportView(){const acc=S.stats.answered?Math.round(S.stats.correct/S.st
   const lastExam=S.exams[S.exams.length-1],tgt=continueTarget();
   const recs=[];if(due)recs.push('راجع '+due+' بطاقة مستحقة في المراجعة المتباعدة.');
   if(weak.length)recs.push('أعد درس «'+weak[0].lesson+'» ('+weak[0].sub+') — أفضل نتيجة فيه '+weak[0].best+'%.');
-  if(mistakes.length)recs.push('في دفتر الأخطاء '+mistakes.length+' سؤال يحتاج تدريبًا حتى يخرج منه.');
+  if(mistakes.length)recs.push('في دفتر الأخطاء '+mistakes.length+' سؤال مفتوح — يُقفل كل واحد بإثباتين مؤجلين (يوم ثم أسبوع) لا بصح فوري.');
   if(tgt)recs.push('الدرس التالي المقترح: «'+tgt.l.title+'» ('+tgt.s.name+').');
   if(!recs.length)recs.push('لا مهام عاجلة — واصل التقدم في الدروس.');
   return head()+`<div class="row no-print"><button class="btn alt small" onclick="go('profile')">← حسابي</button>
@@ -740,6 +825,10 @@ function reportView(){const acc=S.stats.answered?Math.round(S.stats.correct/S.st
   <h3>إتقان المواد</h3>
   ${S.content.subjects.map(s=>{const m=subjectMastery(s);return `<div class="task"><span>${esc(s.icon||'📚')} ${esc(s.name)}</span><b>${m}%</b></div>
     <div class="bar light" role="progressbar" aria-valuenow="${m}" aria-valuemin="0" aria-valuemax="100" aria-label="إتقان ${esc(s.name)}"><i style="width:${m}%"></i></div>`}).join('')}
+  ${(()=>{const cs=causeSummary(S);return cs.open||cs.closed?'<h3>دفتر الأخطاء وأسبابه</h3><p>أخطاء مفتوحة: <b>'+cs.open+'</b> · جاهز للإثبات الآن: <b>'+cs.ready+'</b> · مقفول بإثباتين مؤجلين: <b>'+cs.closed+'</b></p>'
+    +(cs.top.length?'<p>'+cs.top.map(c=>'<span class="pill blue">'+esc(c.label)+' ×'+c.n+'</span>').join(' ')
+      +(cs.unclassified?' <span class="pill warn">بلا سبب ×'+cs.unclassified+'</span>':'')+'</p>'
+      +'<p class="mut">أكبر سبب الآن «'+esc(cs.top[0].label)+'» — العلاج يبدأ منه، مش من إعادة الدرس كله.</p>':''):''})()}
   <h3>توصية الأسبوع</h3><ul>${recs.map(r=>'<li>'+esc(r)+'</li>').join('')}</ul>
   <p class="mut"><small>تقرير محلي من بيانات هذا الجهاز فقط — لا يُرسل لأي خادم.</small></p></section>`}
 function shareReport(){const weak=weakLessons(),lastExam=S.exams[S.exams.length-1];
@@ -759,7 +848,7 @@ function restoreProgress(input){const f=input.files&&input.files[0];if(!f)return
     if(!S.content||!Array.isArray(S.content.subjects))S.content=content;
     S.brand=Object.assign({name:'سُلَّم',tagline:'تعلّم يصعد بك، درجة درجة',teacher:'',theme:''},S.brand||{});
     S.exams=S.exams||[];S.certificates=S.certificates||[];S.history=S.history||[];S.qstats=S.qstats||{};
-    if(S.freezes==null)S.freezes=1;S.bestStreak=Math.max(S.bestStreak||0,S.streak||0);S.freezeLog=S.freezeLog||[];S.daily=S.daily||{};S.compHistory=S.compHistory||{};S.schemaVersion=10;S.focusLine=!!S.focusLine;S.focusSize=S.focusSize===2?2:1;
+    if(S.freezes==null)S.freezes=1;S.bestStreak=Math.max(S.bestStreak||0,S.streak||0);S.freezeLog=S.freezeLog||[];S.daily=S.daily||{};S.compHistory=S.compHistory||{};S.schemaVersion=12;S.focusLine=!!S.focusLine;S.focusSize=S.focusSize===2?2:1;
     save();announce('استُعيدت النسخة الاحتياطية');render()};
   r.readAsText(f)}
 
@@ -861,7 +950,7 @@ function buildMixedQueue(limit,st){st=st||S;limit=limit||12;
       if(!card)add(su,l,i,'جديدة',1.5);
       else if(card.due<=now)add(su,l,i,'مستحقة',2+(1-retrievability(card,now))*4+Math.min(2,(now-card.due)/864e5/7));
       const qs=(st.qstats||{})[key];
-      if(qs&&qs.wrong)add(su,l,i,'دفتر أخطاء',qs.wrong*3);
+      if(qs&&qs.wrong&&!qs.closed)add(su,l,i,'دفتر أخطاء',qs.wrong*3+(qs.proofDue&&qs.proofDue<=now?2:0));
       if(weak)add(su,l,i,'درس ضعيف',(60-m.best)/10)})}));
   /* تشابك: دورة على المواد بدل كتلة من مادة واحدة، وتجنّب درسين متتاليين ما أمكن */
   const bySub=new Map();
@@ -893,7 +982,9 @@ function mixedView(){
     <p class="big">${M.correct} / ${M.items.length}</p>
     ${Object.entries(bySub).map(([n,v])=>`<div class="task"><span>${esc(n)}</span><b>${v.c}/${v.n}</b></div>`).join('')}
     <p>🎯 كفاءتك الآن: <b>${c.score} / 1000</b> (${c.label}) · 🧊 تجميدات: ${S.freezes||0}</p>
-    <p class="mut">أخطاؤك عادت إلى دفتر الأخطاء وبطاقاتها جُدولت أقرب، وصحيحك أبعد موعد بطاقته.</p>
+    <p class="mut">أخطاؤك عادت إلى دفتر الأخطاء وبطاقاتها جُدولت أقرب، وصحيحك أبعد موعد بطاقته.
+    ${M.kind==='preexam'?'مسح الليلة تدريب وتركيز — إغلاق أي خطأ لسه محتاج إثباتين مؤجلين (يوم ثم أسبوع)، فلا تعتبر صح الليلة إتقانًا نهائيًا.':''}
+    ${M.deferred?'اتأجل '+M.deferred+' سؤال أضعف أولوية لبعد الجلسة — اعمل مسحًا تانيًا لو فيه وقت.':''}</p>
     <div class="row"><button class="btn blue" onclick="startMixed()">جلسة أخرى</button>
     <button class="btn alt" onclick="go('home')">الرئيسية</button></div></section>`}
   const it=M.items[M.pos],q=it.q,t=q.type||'mcq';let body='';
@@ -912,14 +1003,15 @@ function mixedView(){
     ${M.feedback?'':`<div>${pool.map((x,i)=>`<button class="chip" onclick="mixedPickOrder(${i})">${esc(x)}</button>`).join('')}</div>`}`}
   const canSubmit=t==='fill'?true:t==='order'?M.order.length===q.items.length:M.sel!=null;
   return head()+`<section class="card"><div class="row">
-    <span class="pill">🔀 مختلطة · ${M.pos+1} من ${M.items.length}</span>
+    <span class="pill">${M.kind==='preexam'?'🎯 مسح ما قبل الامتحان':'🔀 مختلطة'} · ${M.pos+1} من ${M.items.length}</span>
     <span>${it.sources.map(x=>'<span class="pill blue">'+esc(x)+'</span>').join(' ')}</span></div>
     <p class="mut">${esc(it.sub)} · ${esc(it.lesson)}</p>
     <div class="bar light" role="progressbar" aria-valuenow="${Math.round(M.pos/M.items.length*100)}" aria-valuemin="0" aria-valuemax="100" aria-label="تقدم الجلسة"><i style="width:${Math.round(M.pos/M.items.length*100)}%"></i></div>
     <h2>${esc(q.q)}</h2>${body}
     ${M.feedback?`<div class="feedback ${M.feedback.ok?'ok':'bad'}" aria-live="polite">${M.feedback.ok?'✓ أحسنت!':'✗ ليست الإجابة الصحيحة.'}
       ${M.feedback.ok?'':'<br>الإجابة الصحيحة: <b>'+esc(answerText(q))+'</b>'}
-      ${q.why?'<br>'+esc(q.why):''}</div>
+      ${q.why?'<br>'+esc(q.why):''}
+      ${M.feedback.ok?feedbackNoteText(M.feedback.note):causePickerHtml(it.lid+':'+it.qi)}</div>
       <button class="btn" id="nextmixed" onclick="nextMixed()">${M.pos+1>=M.items.length?'عرض النتيجة':'السؤال التالي ←'}</button>`
     :`<button class="btn" ${canSubmit?'':'disabled'} onclick="submitMixed()">تأكيد الإجابة</button>`}
     <p><button class="btn alt small" onclick="if(confirm('إنهاء الجلسة الآن؟ ما أجبته محفوظ.')){M=null;go('review')}">إنهاء الجلسة</button></p>
@@ -934,9 +1026,9 @@ function submitMixed(){const it=M.items[M.pos],q=it.q;
   if(ok)M.correct++;
   M.results.push({ok,sub:it.sub,sources:it.sources});
   S.stats.answered++;if(ok)S.stats.correct++;bumpDaily('answered');if(ok)bumpDaily('correct');
-  noteAnswer(it.lid+':'+it.qi,ok); /* دفتر الأخطاء: خروج بعد صحيحتين متتاليتين */
+  const note=noteAnswer(it.lid+':'+it.qi,ok); /* دفتر الأخطاء: إغلاق بإثباتين مؤجلين */
   S.srs[it.lid+':'+it.qi]=fsrsNext(S.srs[it.lid+':'+it.qi],ok?2:0,Date.now());
-  addXP(ok?5:1);M.feedback={ok};save();
+  addXP(ok?5:1);M.feedback={ok,note};save();
   announce(ok?'إجابة صحيحة':'إجابة غير صحيحة');render();
   const n=$('nextmixed');if(n)n.focus()}
 function nextMixed(){M.pos++;M.sel=null;M.fill='';M.order=[];M.feedback=null;
@@ -1055,7 +1147,7 @@ function restoreBackup(){if(!S.backup)return;const cur=S.content;S.content=S.bac
    سُلَّم منصة تعليمية عامة للدروس والحصص. تعليم القرآن وإدارة الحلقات تطبيق مستقل تمامًا،
    فلا حقول سورة/آيات هنا. كل شيء على الجهاز: لا سحابة، لا فيديو، لا رسائل تلقائية. */
 const CUR_NAMES={EGP:'جنيه مصري',USD:'دولار أمريكي',EUR:'يورو',GBP:'جنيه إسترليني',SAR:'ريال سعودي',OMR:'ريال عماني',KWD:'دينار كويتي',QAR:'ريال قطري',AED:'درهم إماراتي',BHD:'دينار بحريني',JOD:'دينار أردني',TRY:'ليرة تركية',CNY:'يوان صيني',JPY:'ين ياباني',CAD:'دولار كندي',AUD:'دولار أسترالي',CHF:'فرنك سويسري',MAD:'درهم مغربي',DZD:'دينار جزائري',TND:'دينار تونسي',LYD:'دينار ليبي',IQD:'دينار عراقي',SDG:'جنيه سوداني',YER:'ريال يمني',SYP:'ليرة سورية',LBP:'ليرة لبنانية',PKR:'روبية باكستانية',INR:'روبية هندية',IDR:'روبية إندونيسية',MYR:'رينغيت ماليزي'};
-function defaultAcademy(){return{pin:'',students:[],teachers:[],sessions:[],attendance:[],holidays:[],waitlist:[],payments:[],siblingDiscountPct:10,qrLateGrace:15,
+function defaultAcademy(){return{pin:'',students:[],teachers:[],sessions:[],attendance:[],holidays:[],waitlist:[],payments:[],gapMarks:[],siblingDiscountPct:10,qrLateGrace:15,
   rates:{EGP:1,USD:0,SAR:0,OMR:0,KWD:0,QAR:0,AED:0,EUR:0,GBP:0,TRY:0,CNY:0,JPY:0},
   ratesUpdated:'',ratesSource:'يدوي — لم تُدخل أسعار بعد',
   templates:{
@@ -1073,6 +1165,7 @@ function ensureAcademy(){if(!S.academy||typeof S.academy!=='object')S.academy=de
   S.academy.holidays=Array.isArray(S.academy.holidays)?S.academy.holidays.filter(h=>h&&h.date):[];
   S.academy.waitlist=Array.isArray(S.academy.waitlist)?S.academy.waitlist.filter(w=>w&&w.name):[];
   S.academy.payments=Array.isArray(S.academy.payments)?S.academy.payments.filter(p=>p&&p.studentId&&+p.amount>0):[];
+  S.academy.gapMarks=Array.isArray(S.academy.gapMarks)?S.academy.gapMarks.filter(g=>g&&g.studentId&&g.topic).slice(-5000):[];
   S.academy.siblingDiscountPct=Math.max(0,Math.min(90,+S.academy.siblingDiscountPct||0));
   if(!(S.academy.qrLateGrace>=0))S.academy.qrLateGrace=15;
   S.academy.rates=Object.assign({},d.rates,S.academy.rates||{});S.academy.rates.EGP=1;
@@ -1172,14 +1265,14 @@ function academyView(){const ac=ensureAcademy();
    <label>الرقم السري<input id="acpin" type="password" inputmode="numeric" autocomplete="off"></label>
    <button class="btn" onclick="unlockAcademy()">دخول</button>
    ${acMsg?'<p class="errlist">'+esc(acMsg)+'</p>':''}</section>`;
-  const tabs=[['dash','📊 لوحة المتابعة'],['students','🎓 الطلاب'],['teachers','👩‍🏫 المعلمون'],['schedule','🗓 الجدول والحضور'],['qr','📷 حضور QR'],['organize','🧭 التنظيم'],['parent','👨‍👩‍👧 ولي الأمر'],['messages','💬 الرسائل'],['currency','💱 العملات'],['settings','⚙ الإعدادات']];
+  const tabs=[['dash','📊 لوحة المتابعة'],['students','🎓 الطلاب'],['teachers','👩‍🏫 المعلمون'],['schedule','🗓 الجدول والحضور'],['qr','📷 حضور QR'],['organize','🧭 التنظيم'],['parent','👨‍👩‍👧 ولي الأمر'],['gaps','🗺 خريطة الفجوات'],['messages','💬 الرسائل'],['currency','💱 العملات'],['settings','⚙ الإعدادات']];
   let body='';
   if(acTab==='dash')body=acDash(ac);else if(acTab==='students')body=acStudents(ac);
   else if(acTab==='teachers')body=acTeachers(ac);else if(acTab==='schedule')body=acSchedule(ac);else if(acTab==='qr')body=acQr(ac);else if(acTab==='organize')body=acOrganize(ac);
-  else if(acTab==='parent')body=acParent(ac);else if(acTab==='messages')body=acMessages(ac);
+  else if(acTab==='parent')body=acParent(ac);else if(acTab==='gaps')body=acGaps(ac);else if(acTab==='messages')body=acMessages(ac);
   else if(acTab==='currency')body=acCurrency(ac);else body=acSettings(ac);
   return head()+`<h2>إدارة الحصص والاشتراكات</h2>
-  <p class="mut">كل البيانات على هذا الجهاز دون إنترنت (v11). لا تسجيل فيديو ولا رسائل تلقائية — الرسائل والروابط ترسلها بنفسك.</p>
+  <p class="mut">كل البيانات على هذا الجهاز دون إنترنت (v12). لا تسجيل فيديو ولا رسائل تلقائية — الرسائل والروابط ترسلها بنفسك.</p>
   <div class="row no-print" role="tablist">${tabs.map(([v,l])=>`<button class="btn ${acTab===v?'':'alt'} small" role="tab" aria-selected="${acTab===v}" onclick="acTab='${v}';render()">${l}</button>`).join('')}</div>
   ${acMsg?'<p class="oklist">'+esc(acMsg)+'</p>':''}${trialCenterBanner(ac)}${body}${curModal?currencyModal(ac):''}`}
 function acDash(ac){const st=academyStats(ac),alerts=academyAlerts(ac),month=todayKey().slice(0,7);
@@ -1912,7 +2005,7 @@ function acSettings(ac){return `<section class="card"><h3>إعدادات إدا�
   <div class="row"><button class="btn alt small" onclick="exportAcademyCsv('students')">⬇ CSV الطلاب</button>
   <button class="btn alt small" onclick="exportAcademyCsv('attendance')">⬇ CSV الحضور</button>
   <button class="btn alt small" onclick="exportAcademyCsv('payments')">⬇ CSV المدفوعات</button></div>
-  <p class="mut"><small>التصدير يشمل الطلاب والمعلمين والحصص والحضور والإجازات وقائمة الانتظار والمدفوعات والأسعار والقوالب (الرقم السري لا يُصدَّر أبدًا — يبقى على هذا الجهاز، وعلى جهاز جديد تعيّنه من جديد). احفظ الملف في مكان آمن لأنه فيه بيانات طلاب. إصدار سُلَّم v11.</small></p></section>`}
+  <p class="mut"><small>التصدير يشمل الطلاب والمعلمين والحصص والحضور والإجازات وقائمة الانتظار والمدفوعات وعلامات فجوات الفصل والأسعار والقوالب (الرقم السري لا يُصدَّر أبدًا — يبقى على هذا الجهاز، وعلى جهاز جديد تعيّنه من جديد). احفظ الملف في مكان آمن لأنه فيه بيانات طلاب. إصدار سُلَّم v12.</small></p></section>`}
 function importAcademy(input){const f=input.files&&input.files[0];if(!f)return;
   const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(String(r.result||''));
     const v=validateAcademyImport(d);if(!v.ok)throw new Error(v.error);
@@ -1960,8 +2053,8 @@ function questionBankPool(st,opts){st=st||S;opts=opts||{};
     if(opts.subjectId&&opts.subjectId!=='all'&&su.id!==opts.subjectId)return;
     (su.lessons||[]).forEach(l=>(l.quiz||[]).forEach((q,qi)=>{
       const k=l.id+':'+qi,qs=(st.qstats||{})[k];
-      if(opts.onlyMistakes&&!(qs&&qs.wrong>0))return;
-      out.push({sid:su.id,lid:l.id,qi,sub:su.name,lesson:l.title,q,wrong:qs?qs.wrong:0})}))});
+      if(opts.onlyMistakes&&!(qs&&qs.wrong>0&&!qs.closed))return;
+      out.push({sid:su.id,lid:l.id,qi,sub:su.name,lesson:l.title,q,wrong:(qs&&!qs.closed)?qs.wrong:0})}))});
   return out}
 function startBankPractice(){const items=questionBankPool(S,{subjectId:bankSub,onlyMistakes:bankOnlyMistakes}).slice(0,15)
   .map(it=>({sid:it.sid,lid:it.lid,qi:it.qi,sub:it.sub,lesson:it.lesson,q:it.q,sources:[it.wrong?'دفتر أخطاء':'بنك الأسئلة']}));
@@ -2274,6 +2367,11 @@ function seedTrialCenter(ac,today){today=today||todayKey();
     ses('demo_x9',c,shift(1),'scheduled','استماع'));
   ac.payments=ac.payments||[];
   ac.payments.push({id:'demo_p1',demo:true,studentId:a.id,amount:600,method:'cash',date:shift(-38),note:'دفعة تجريبية جزئية'});
+  ac.gapMarks=ac.gapMarks||[];
+  ac.gapMarks.push({id:'demo_g1',demo:true,studentId:a.id,topic:'جمع الكسور',cause:'confused',t:Date.now()},
+    {id:'demo_g2',demo:true,studentId:a.id,topic:'جمع الكسور',cause:'forgot',t:Date.now()},
+    {id:'demo_g3',demo:true,studentId:b.id,topic:'جمع الكسور',cause:'careless',t:Date.now()},
+    {id:'demo_g4',demo:true,studentId:c.id,topic:'قواعد الإنجليزي',cause:'understand',t:Date.now()});
   return{ok:true,students:3,teachers:1,sessions:9}}
 function deleteTrialCenter(ac){const demoStudents=new Set((ac.students||[]).filter(s=>s.demo).map(s=>s.id));
   const demoTeachers=new Set((ac.teachers||[]).filter(t=>t.demo).map(t=>t.id));
@@ -2284,10 +2382,11 @@ function deleteTrialCenter(ac){const demoStudents=new Set((ac.students||[]).filt
   ac.attendance=(ac.attendance||[]).filter(x=>!demoStudents.has(x.studentId));
   ac.payments=(ac.payments||[]).filter(x=>!x.demo&&!demoStudents.has(x.studentId));
   ac.waitlist=(ac.waitlist||[]).filter(w=>!w.demo);
+  ac.gapMarks=(ac.gapMarks||[]).filter(g=>!g.demo&&!demoStudents.has(g.studentId));
   return before}
 function trialCenterBanner(ac){if(!hasTrialCenter(ac))return '';
   return '<section class="card" style="border:2px dashed var(--gold)"><div class="row"><span><b>🧪 مركز تجريبي شغال</b><br>'
-    +'<span class="mut">طلاب ومعلم وحصص تجريبية بأرقام مستحيلة (01000000000) — جرّب الإنذار المبكر والمتأخرات والإيصال عليها، ولن تصل لأي شخص حقيقي.</span></span>'
+    +'<span class="mut">طلاب ومعلم وحصص تجريبية بأرقام مستحيلة (01000000000) — جرّب الإنذار المبكر والمتأخرات والإيصال وخريطة الفجوات عليها، ولن تصل لأي شخص حقيقي.</span></span>'
     +'<button class="btn blue" onclick="removeTrialCenter()">🗑 حذف المركز التجريبي بضغطة</button></div></section>'}
 function trialCenterCard(ac){return '<h3>🧪 مركز تجريبي للتجربة الآمنة</h3>'
   +(hasTrialCenter(ac)?'<p class="mut">المركز التجريبي موجود الآن (شريط أصفر أعلى الصفحة لحذفه بضغطة). بياناته لا تدخل تصدير CSV.</p>'
@@ -2358,8 +2457,170 @@ function downloadTeacherHtml(teacherId){const ac=ensureAcademy(),t=ac.teachers.f
     teacherPageHtml(teacherPageData(ac,t,S.brand)),'text/html;charset=utf-8')}
 
 
+/* ---------- v12: ورقة إعادة محاولة للطباعة (أسئلة بلا إجابات، والمفتاح آخر صفحة) ---------- */
+function retryQuestionHtml(x,i,forPrint){
+  const q=x.question||{},t=q.type||'mcq';let opts='';
+  if(t==='mcq')opts='<ul>'+(q.o||[]).map((o,j)=>'<li>'+('ABCD'[j]||'')+'. '+esc(o)+'</li>').join('')+'</ul>';
+  else if(t==='tf')opts='<p>صح / خطأ (ضع دائرة)</p>';
+  else if(t==='fill')opts='<p>الإجابة: ________________________________</p>';
+  else if(t==='order')opts='<ul>'+shuffled(q.items||[],(x.qi+1)*13).map(v=>'<li>___ '+esc(v)+'</li>').join('')+'</ul>';
+  return '<div class="block concept retryq"><b>'+(i+1)+'. '+esc(x.q)+'</b>'
+    +'<br><span class="mut">'+esc(x.sub)+' · '+esc(x.lesson)
+    +(x.cause?' · سبب الخطأ قبل كده: '+esc(causeLabel(x.cause)):'')+'</span>'+opts+'</div>'}
+function retrySheetHtml(items,brand,studentName,grade){
+  brand=brand||S.brand;
+  const head='<p class="mut">'+esc(brand.name||'سُلَّم')+(brand.teacher?' · '+esc(brand.teacher):'')+'</p>'
+    +'<h2>ورقة إعادة محاولة — أخطائي المفتوحة</h2>'
+    +'<p>الاسم: '+esc(studentName||'______________________')
+    +(grade?' · '+esc(grade):'')+' &nbsp; التاريخ: '+new Date().toLocaleDateString('ar-EG')+'</p>'
+    +'<p class="mut">حلّ من غير ما تبص على الإجابات — المفتاح في آخر صفحة. '
+    +'الصح هنا تدريب؛ إغلاق الخطأ في التطبيق محتاج إثباتين مؤجلين (يوم ثم أسبوع).</p>';
+  const qs=items.map((x,i)=>retryQuestionHtml(x,i,true)).join('');
+  const key='<section class="answerskey"><h2>مفتاح الإجابة (للمعلم / بعد ما تخلص)</h2>'
+    +items.map((x,i)=>'<div class="block example"><b>'+(i+1)+'. '+esc(x.q)+'</b><br>الإجابة: <b>'
+      +esc(answerText(x.question||{}))+'</b>'
+      +((x.question||{}).why?'<br>'+esc(x.question.why):'')+'</div>').join('')+'</section>';
+  return{head,qs,key}}
+function retrySheetDocument(items,brand,studentName,grade){
+  const parts=retrySheetHtml(items,brand,studentName,grade);
+  return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
+    +'<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'">'
+    +'<title>ورقة إعادة محاولة — '+esc((brand||S.brand).name||'سُلَّم')+'</title>'
+    +'<style>body{font-family:system-ui,Tahoma,Arial,sans-serif;line-height:1.8;color:#111;max-width:760px;margin:auto;padding:20px}'
+    +'.block{border:1px solid #999;border-radius:12px;padding:12px 16px;margin:10px 0;break-inside:avoid}'
+    +'.mut{color:#555}.answerskey{break-before:page}@media print{button{display:none}}</style></head><body>'
+    +parts.head+parts.qs+parts.key+'</body></html>'}
+function downloadRetrySheet(){const items=mistakeItems();
+  if(!items.length){toast('لا أخطاء مفتوحة لعمل ورقة إعادة محاولة.');return}
+  download('sullam-retry-sheet.html',retrySheetDocument(items,S.brand,S.studentName,S.grade),'text/html')}
+function retryPrintView(){const items=mistakeItems();
+  if(!items.length)return head()+'<section class="card"><h2>ورقة إعادة محاولة</h2>'
+    +'<p class="mut">لا أخطاء مفتوحة الآن — الورقة بتتولد من دفتر أخطائك أول ما يبقى فيه خطأ مفتوح.</p>'
+    +'<button class="btn" onclick="go(\'review\')">المراجعة</button></section>';
+  const parts=retrySheetHtml(items,S.brand,S.studentName,S.grade);
+  return head()+'<div class="row no-print"><button class="btn alt small" onclick="go(\'review\')">← المراجعة</button>'
+    +'<span><button class="btn alt small" onclick="downloadRetrySheet()">⬇ تنزيل HTML للمشاركة</button> '
+    +'<button class="btn small" onclick="window.print()">🖨 اطبع / احفظ PDF</button></span></div>'
+    +'<section class="card">'+parts.head+parts.qs+parts.key+'</section>'}
+
+/* ---------- v12: مسح ما قبل الامتحان — المستحق + القادم في 7 أيام، الأضعف أولًا ---------- */
+function buildPreExamSweep(limit,st,now){st=st||S;now=now||Date.now();limit=limit||20;
+  const horizon=now+7*864e5,map=new Map();
+  const add=(su,l,qi,source,prio)=>{const key=l.id+':'+qi,q=(l.quiz||[])[qi];if(!q)return;
+    let it=map.get(key);
+    if(!it){it={sid:su.id,lid:l.id,qi,sub:su.name,lesson:l.title,q,sources:[],prio:0};map.set(key,it)}
+    if(!it.sources.includes(source))it.sources.push(source);
+    it.prio=Math.max(it.prio,prio)};
+  ((st.content&&st.content.subjects)||[]).forEach(su=>(su.lessons||[]).forEach(l=>{
+    const m=masteryOf(st,l.id),weak=m.attempts&&m.best<60;
+    (l.quiz||[]).forEach((q,i)=>{const key=l.id+':'+i,card=(st.srs||{})[key],qs=(st.qstats||{})[key];
+      if(qs&&qs.wrong&&!qs.closed)
+        add(su,l,i,'دفتر أخطاء',100+qs.wrong*10-(qs.proof||0)*8+(!qs.proofDue||qs.proofDue<=now?6:0));
+      if(card&&card.due<=horizon)
+        add(su,l,i,card.due<=now?'مستحقة':'قادمة خلال 7 أيام',
+          (card.due<=now?60+Math.min(20,(now-card.due)/864e5):40-(card.due-now)/864e5*3)
+          +(1-retrievability(card,now))*20);
+      if(weak)add(su,l,i,'درس ضعيف',30+(60-m.best)/2)})}));
+  const all=[...map.values()].sort((a,b)=>b.prio-a.prio||a.lid.localeCompare(b.lid)||a.qi-b.qi);
+  return{items:all.slice(0,limit),total:all.length,deferred:Math.max(0,all.length-limit)}}
+function preExamCard(){const sw=buildPreExamSweep(20,S);
+  if(!sw.total)return '';
+  return '<section class="card"><h2>🎯 مسح ما قبل الامتحان ('+Math.min(20,sw.total)+' سؤال)</h2>'
+    +'<p class="mut">جلسة واحدة تجمع أخطاءك المفتوحة + البطاقات المستحقة والقادمة في 7 أيام + الدروس الضعيفة، مرتبة بالأضعف أولًا.'
+    +(sw.deferred?' هيتأجل <b>'+sw.deferred+'</b> سؤال أضعف أولوية لبعد الجلسة — بصراحة، مش هنخفيهم.':'')
+    +' صح الليلة تدريب وتركيز، وإغلاق الخطأ لسه بإثباتين مؤجلين.</p>'
+    +'<button class="btn blue" onclick="startPreExam()">ابدأ المسح</button> '
+    +'<button class="btn alt" onclick="view=\'retryprint\';render()">🖨 ورقة إعادة محاولة</button></section>'}
+function startPreExam(){const sw=buildPreExamSweep(20,S);
+  if(!sw.items.length){toast('لا أسئلة لمسح ما قبل الامتحان الآن — أكمل درسًا أو راجع بطاقاتك أولًا.');return}
+  M={items:sw.items,pos:0,correct:0,sel:null,fill:'',order:[],feedback:null,done:false,
+     results:[],kind:'preexam',deferred:sw.deferred};
+  view='mixed';render();window.scrollTo(0,0)}
+
+/* ---------- v12: خريطة فجوات الفصل — طلاب × موضوعات بتسجيل بضغطة ----------
+   دفتر الأخطاء على الجهاز لطالب واحد؛ خريطة الفصل تحتاج علامة لكل طالب.
+   المعلم يختار الطالب والموضوع ثم يضغط سبب الخطأ = اتسجلت العلامة فورًا.
+   لا أرقام هواتف ولا مبالغ هنا، وكلها محلية. */
+let gapStudent='',gapTopic='';
+function addGapMark(ac,studentId,topic,cause,now){now=now||Date.now();
+  topic=String(topic||'').trim().slice(0,120);
+  if(!studentId||!(ac.students||[]).some(s=>s.id===studentId))
+    return{ok:false,error:'اختر طالبًا موجودًا أولًا'};
+  if(!topic)return{ok:false,error:'اكتب الموضوع أولًا (مثال: جمع الكسور)'};
+  if(cause&&!MISTAKE_CAUSES.some(c=>c[0]===cause))return{ok:false,error:'سبب غير معروف'};
+  ac.gapMarks=ac.gapMarks||[];
+  if(ac.gapMarks.length>=5000)return{ok:false,error:'وصلت علامات الفجوات للحد الأقصى على هذا الجهاز — صدّر نسخة احتياطية'};
+  const mark={id:acId('g'),studentId,topic,cause:cause||'',t:now};
+  ac.gapMarks.push(mark);return{ok:true,mark}}
+function undoGapMark(ac){ac.gapMarks=ac.gapMarks||[];
+  const last=ac.gapMarks.pop();return last||null}
+function classGapMap(ac){const marks=ac.gapMarks||[];
+  const students=(ac.students||[]).filter(s=>s.status!=='stopped');
+  const topicMap=new Map(),cells={};
+  marks.forEach(g=>{if(!students.some(s=>s.id===g.studentId))return;
+    let t=topicMap.get(g.topic);
+    if(!t){t={topic:g.topic,total:0,students:new Set(),causes:{}};topicMap.set(g.topic,t)}
+    t.total++;t.students.add(g.studentId);
+    if(g.cause)t.causes[g.cause]=(t.causes[g.cause]||0)+1;
+    cells[g.studentId]=cells[g.studentId]||{};
+    cells[g.studentId][g.topic]=(cells[g.studentId][g.topic]||0)+1});
+  const topics=[...topicMap.values()].map(t=>({topic:t.topic,total:t.total,
+      studentsAffected:t.students.size,causes:t.causes,
+      topCause:Object.entries(t.causes).sort((a,b)=>b[1]-a[1])[0]||null}))
+    .sort((a,b)=>b.studentsAffected-a.studentsAffected||b.total-a.total);
+  const rows=students.map(s=>({student:s,
+      total:Object.values(cells[s.id]||{}).reduce((a,n)=>a+n,0),cells:cells[s.id]||{}}))
+    .sort((a,b)=>b.total-a.total);
+  return{students,topics,rows,cells,totalMarks:marks.length}}
+function recordGapUi(cause){const ac=ensureAcademy();
+  const sid=($('gap_student')||{}).value||gapStudent;
+  const topic=($('gap_topic')||{}).value||gapTopic;
+  const r=addGapMark(ac,sid,topic,cause);
+  if(!r.ok){toast(r.error,'bad');return}
+  gapStudent=sid;gapTopic=topic;save();render();
+  toast('اتسجلت علامة فجوة: '+studentName(ac,sid)+' · '+topic+' · '+causeLabel(cause),'ok')}
+function undoGapUi(){const ac=ensureAcademy(),last=undoGapMark(ac);
+  if(!last){toast('لا علامات فجوة للتراجع عنها.');return}
+  save();render();toast('اتشالت آخر علامة: '+studentName(ac,last.studentId)+' · '+last.topic,'ok')}
+function acGaps(ac){const map=classGapMap(ac);
+  const lessonTopics=[];allLessons().forEach(({s,l})=>lessonTopics.push(l.title));
+  const shownTopics=map.topics.slice(0,12);
+  const form='<section class="card"><h3>🗺 خريطة فجوات الفصل — طلاب × موضوعات</h3>'
+    +'<p class="mut">سجّل خطأ الطالب في الحصة بضغطة: اختر الطالب والموضوع، ثم اضغط سبب الخطأ فتتسجل العلامة فورًا. '
+    +'الخريطة تبين الفجوة المشتركة («7 من 12 بيغلطوا في نفس النقطة») فتعيد شرحها مرة واحدة بدل علاج فردي متكرر. محلي بالكامل، بلا أرقام ولا مبالغ.</p>'
+    +(ac.students.length
+      ?'<div class="grid"><label>الطالب<select id="gap_student">'
+        +ac.students.map(s=>'<option value="'+esc(s.id)+'"'+(gapStudent===s.id?' selected':'')+'>'+esc(s.name)+'</option>').join('')
+        +'</select></label>'
+        +'<label>الموضوع<input id="gap_topic" list="gaptopics" value="'+esc(gapTopic)+'" placeholder="مثال: جمع الكسور">'
+        +'<datalist id="gaptopics">'+[...new Set(lessonTopics)].map(t=>'<option value="'+esc(t)+'">').join('')+'</datalist></label></div>'
+        +'<p><b>سبب الخطأ — اضغط فيتسجل:</b><br>'
+        +MISTAKE_CAUSES.map(([id,label])=>'<button type="button" class="chip causechip" onclick="recordGapUi(\''+id+'\')">'+esc(label)+'</button>').join('')
+        +'</p><div class="row no-print"><button class="btn alt small" onclick="undoGapUi()">↩ تراجع عن آخر علامة</button>'
+        +'<button class="btn alt small" onclick="window.print()">🖨 اطبع الخريطة</button></div>'
+      :'<p class="mut">أضف طلابًا من تبويب «الطلاب» أولًا، وبعدها سجّل علامات الفجوات هنا.</p>')
+    +'</section>';
+  if(!map.totalMarks)return form+'<section class="card"><h3>لا علامات فجوة بعد</h3>'
+    +'<p class="mut">أول علامة تسجلها هتظهر هنا جدول طلاب × موضوعات، وأكبر فجوة مشتركة في الأعلى.</p></section>';
+  const common=map.topics.slice(0,5).map(t=>'<div class="task"><span><b>'+esc(t.topic)+'</b><br>'
+    +'<span class="mut">'+t.studentsAffected+' من '+map.students.length+' طالب · '+t.total+' علامة'
+    +(t.topCause?' · أكبر سبب: '+esc(causeLabel(t.topCause[0]))+' ×'+t.topCause[1]:'')+'</span></span>'
+    +(t.studentsAffected>=2?'<span class="pill warn">فجوة مشتركة — أعد شرحها للكل</span>':'')+'</div>').join('');
+  const table='<div class="gapwrap"><table class="gaptable"><thead><tr><th>الطالب</th>'
+    +shownTopics.map(t=>'<th>'+esc(t.topic)+'</th>').join('')+'<th>المجموع</th></tr></thead><tbody>'
+    +map.rows.map(r=>'<tr><th>'+esc(r.student.name)+'</th>'
+      +shownTopics.map(t=>{const n=r.cells[t.topic]||0;
+        return '<td class="'+(n>=3?'hot':n?'warm':'')+'">'+(n||'·')+'</td>'}).join('')
+      +'<td><b>'+r.total+'</b></td></tr>').join('')
+    +'</tbody></table></div>'
+    +(map.topics.length>shownTopics.length?'<p class="mut">معروض أعلى '+shownTopics.length+' موضوعًا من '+map.topics.length+' — الباقي علاماته أقل.</p>':'');
+  return form+'<section class="card"><h3>أكبر الفجوات المشتركة</h3>'+common+'</section>'
+    +'<section class="card"><h3>الجدول ('+map.totalMarks+' علامة)</h3>'+table
+    +'<p class="mut"><small>الخلية = عدد مرات خطأ الطالب في الموضوع. الأحمر 3+ والأصفر 1–2. '
+    +'طالب بلا علامات مش معناه متقن — معناه لسه ما اتسجلش له خطأ هنا.</small></p></section>'}
+
 function render(){applyPrefs();
-  const views={home,lessons,lesson,quiz,review,mixed:mixedView,exam:examView,report:reportView,cert:certView,profile,admin,academy:academyView,print:printView,triage:triageView,parentlink:parentLinkView,teacherlink:teacherLinkView,bank:questionBankView};
+  const views={home,lessons,lesson,quiz,review,mixed:mixedView,exam:examView,report:reportView,cert:certView,profile,admin,academy:academyView,print:printView,triage:triageView,parentlink:parentLinkView,teacherlink:teacherLinkView,bank:questionBankView,retryprint:retryPrintView};
   const off=(typeof navigator!=='undefined'&&navigator.onLine===false)?'<div class="offline-banner" role="status">أنت تعمل أوفلاين — كل دروسك وتقدمك محفوظ على هذا الجهاز</div>':'';
   $('app').innerHTML=off+((views[view]||home)());
   if(view==='parentlink'||view==='teacherlink'){const n=$('nav');if(n){n.innerHTML='';if(n.style)n.style.display='none'}}else nav()}
@@ -2367,6 +2628,7 @@ try{if(typeof window!=='undefined'&&window.addEventListener){window.addEventList
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&curModal){curModal=false;render();return}
   if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement&&document.activeElement.tagName||''))return;
+  if(e.key==='Enter'&&document.activeElement&&document.activeElement.tagName==='BUTTON')return; /* Enter على زر = ضغطه هو، لا تخطي للسؤال التالي */
   if(view==='lesson'&&!readAll){const l=findLesson(curSub,curLesson);if(!l)return;
     const cur=S.progress[l.id]||0;
     if(e.key==='ArrowLeft')gotoStep(cur+1);       /* RTL: اليسار = التالي */
@@ -2384,4 +2646,4 @@ document.addEventListener('pointermove',e=>{if(!S.focusLine||view!=='lesson')ret
   const el=$('focusline');if(el)el.style.top=focusY+'px'});
 ensureAcademy();save();render();
 /* للاختبارات الآلية فقط */
-globalThis.__sullam={acId,fmtMoney,fmtDateAr,statusPill,findConflicts,isHoliday,addHoliday,siblingInfo,studentTotal,teacherLoad,teacherCapacityFull,promoteWaitlist,parentReportData,encodeParentReport,decodeParentReport,parentLinkFor,parentReportHtml,kioskVerdict,triageMiniQuestions,triageRecommend,focusTop,b64urlEncode,b64urlDecode,SAMPLE,validateContent,contentStats,normAr,fillCorrect,fsrsNext,retrievability,MASTERY,answerText,TEMPLATE,examPool,examCheck,examScore,weakLessons,defaultState,competence,computeStreak,dayDiff,buildMixedQueue,weeklyRecap,streakStatus,parseGamePairs,validateGame,defaultAcademy,ensureAcademy,convertCur,parseOnlineRates,studentRemaining,studentUsed,academyAlerts,academyStats,teacherSalary,fillTemplate,waLink,pinHash,pinHashStrong,verifyPin,pinNeedsUpgrade,academyForExport,stateForExport,validateAcademyImport,validateProgressImport,parentChecksum,sessionConsumed,qrMatrix,qrPayload,parseQrPayload,qrSvg,studentFlags,recordQrAttendance,handleQrText,recordPayment,studentBalance,updateStudentNote,questionBankPool,csvCell,toCsv,jsEsc,safeId,isDemoPhone,earlyWarnings,arrearsList,receiptData,receiptHtml,receiptText,parseCsvText,mapStudentImport,applyStudentImport,studentImportKey,seedTrialCenter,deleteTrialCenter,hasTrialCenter,teacherPageData,encodeTeacherPage,decodeTeacherPage,teacherLinkFor,teacherPageHtml,xlsxRowsFromEntries,unzipEntries,getState:()=>S,setState:v=>{S=v},getMixed:()=>M,setAcTab:v=>{acTab=v},setAcUnlocked:v=>{acUnlocked=v},setCurModal:v=>{curModal=v}};
+globalThis.__sullam={acId,fmtMoney,fmtDateAr,statusPill,findConflicts,isHoliday,addHoliday,siblingInfo,studentTotal,teacherLoad,teacherCapacityFull,promoteWaitlist,parentReportData,encodeParentReport,decodeParentReport,parentLinkFor,parentReportHtml,kioskVerdict,triageMiniQuestions,triageRecommend,focusTop,b64urlEncode,b64urlDecode,SAMPLE,validateContent,contentStats,normAr,fillCorrect,fsrsNext,retrievability,MASTERY,answerText,TEMPLATE,examPool,examCheck,examScore,weakLessons,defaultState,competence,computeStreak,dayDiff,buildMixedQueue,weeklyRecap,streakStatus,parseGamePairs,validateGame,defaultAcademy,ensureAcademy,convertCur,parseOnlineRates,studentRemaining,studentUsed,academyAlerts,academyStats,teacherSalary,fillTemplate,waLink,pinHash,pinHashStrong,verifyPin,pinNeedsUpgrade,academyForExport,stateForExport,validateAcademyImport,validateProgressImport,parentChecksum,sessionConsumed,qrMatrix,qrPayload,parseQrPayload,qrSvg,studentFlags,recordQrAttendance,handleQrText,recordPayment,studentBalance,updateStudentNote,questionBankPool,csvCell,toCsv,jsEsc,safeId,isDemoPhone,earlyWarnings,arrearsList,receiptData,receiptHtml,receiptText,parseCsvText,mapStudentImport,applyStudentImport,studentImportKey,seedTrialCenter,deleteTrialCenter,hasTrialCenter,teacherPageData,encodeTeacherPage,decodeTeacherPage,teacherLinkFor,teacherPageHtml,xlsxRowsFromEntries,unzipEntries,noteAnswer,setMistakeCause,causeSummary,causeLabel,mistakeItems,mistakeNotebook,proofStatusText,retrySheetHtml,retrySheetDocument,buildPreExamSweep,addGapMark,undoGapMark,classGapMap,MISTAKE_CAUSES,getState:()=>S,setState:v=>{S=v},getMixed:()=>M,setAcTab:v=>{acTab=v},setAcUnlocked:v=>{acUnlocked=v},setCurModal:v=>{curModal=v}};
